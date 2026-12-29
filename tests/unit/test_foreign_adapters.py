@@ -130,6 +130,29 @@ def test_foreign_adapter_observes_without_optimizer_node(tmp_path) -> None:
     assert not adapter.capabilities().for_action("adjust_learning_rate").supported
 
 
+def test_native_optimizer_without_graph_node_observes_until_governed_update(tmp_path) -> None:
+    optimizer = SimpleNamespace(param_groups=[{"lr": 0.1}, {"lr": 0.01}])
+    adapter = (
+        Experiment("native-optimizer-only")
+        .artifacts(tmp_path)
+        .goal(max_steps=4)
+        .interventions(InterventionPolicy.learning_rate(max_calls=1, cooldown_steps=0, min_lr=1e-5, max_lr=0.2))
+        .agent(AdaptiveLRAgent(patience=1, reduce_factor=0.5, min_delta=0.0))
+        .foreign_adapter(optimizer=optimizer)
+    )
+
+    first = adapter.report_step({"loss": 1.0}, step=1, learning_rate=0.1)
+    assert first.state.learning_rate == pytest.approx(0.1)
+    assert not adapter.applied
+    assert "optimizer" not in adapter.bridge.graph.nodes
+    assert [group["lr"] for group in optimizer.param_groups] == [0.1, 0.01]
+
+    adapter.report_step({"loss": 1.0}, step=2, learning_rate=0.1)
+    assert adapter.bridge.graph.get("optimizer").config["learning_rate"] == pytest.approx(0.05)
+    assert [group["lr"] for group in optimizer.param_groups] == pytest.approx([0.05, 0.005])
+    adapter.finish()
+
+
 def test_foreign_adapter_records_declared_work_units(tmp_path) -> None:
     adapter = (
         Experiment("foreign-work-units")

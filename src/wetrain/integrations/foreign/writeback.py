@@ -44,6 +44,7 @@ class _ForeignWritebackMixin(_ForeignAdapterContext):
         if (
             self.apply_learning_rate
             and target_lr is None
+            and "optimizer" in self.bridge.graph.nodes
             and self.capabilities().for_action("adjust_learning_rate").supported
         ):
             graph_lr = self.bridge.graph.get("optimizer").config.get("learning_rate")

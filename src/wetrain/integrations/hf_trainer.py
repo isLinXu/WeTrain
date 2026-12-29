@@ -16,12 +16,22 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..core.bridge import BridgeStepResult, GenericTrainingBridge
 from ..governance.capabilities import DataWeightsBinding, NativeActionBinding, NativeControlBinding
 from ._work_units import StepDataExtractor, try_extract_work_unit_data
 from .foreign import ForeignTrainerAdapter
+
+# Inherit the installed Trainer's no-op hooks (including version-specific
+# events) even when users construct HFTrainerWeTrainCallback directly.
+if TYPE_CHECKING:
+    _BaseCallback = object
+else:
+    try:
+        from transformers import TrainerCallback as _BaseCallback
+    except Exception:  # Simulated callbacks also work without Transformers.
+        _BaseCallback = object
 
 
 class HoldLRScheduler:
@@ -50,8 +60,8 @@ class HoldLRScheduler:
 
 
 @dataclass
-class HFTrainerWeTrainCallback:
-    """Duck-typed TrainerCallback compatible with transformers / TRL / Swift."""
+class HFTrainerWeTrainCallback(_BaseCallback):
+    """Callback for Transformers Trainer, TRL and Swift, also usable offline."""
 
     adapter: ForeignTrainerAdapter
     framework: str = "huggingface"
@@ -318,8 +328,8 @@ def build_hf_trainer_callback(
     work_unit_extractor: StepDataExtractor | None = None,
     distributed_metric_reducer: Callable[[Sequence[Mapping[str, Any]]], Mapping[str, Any]] | None = None,
     distributed_metric_reducer_id: str | None = None,
-) -> Any:
-    """Build a WeTrain callback; subclass HF TrainerCallback when available."""
+) -> HFTrainerWeTrainCallback:
+    """Build a callback for Trainer(..., callbacks=[...]) or trainer.add_callback()."""
     adapter = ForeignTrainerAdapter(
         bridge=bridge,
         optimizer=optimizer,
@@ -329,52 +339,12 @@ def build_hf_trainer_callback(
         distributed_metric_reducer=distributed_metric_reducer,
         distributed_metric_reducer_id=distributed_metric_reducer_id,
     )
-    base = HFTrainerWeTrainCallback(
+    return HFTrainerWeTrainCallback(
         adapter=adapter,
         framework=framework,
         log_every=log_every,
         work_unit_extractor=work_unit_extractor,
     )
-    try:
-        from transformers import TrainerCallback
-    except Exception:  # noqa: BLE001
-        return base
-
-    class _HFWeTrainCallback(TrainerCallback):  # type: ignore[misc, unused-ignore]
-        def __init__(self) -> None:
-            self._inner = base
-
-        def on_train_begin(self, args, state, control, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_train_begin(args, state, control, **kwargs)
-
-        def on_log(self, args, state, control, logs=None, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_log(args, state, control, logs=logs, **kwargs)
-
-        def on_step_end(self, args, state, control, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_step_end(args, state, control, **kwargs)
-
-        def on_evaluate(self, args, state, control, metrics=None, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_evaluate(args, state, control, metrics=metrics, **kwargs)
-
-        def on_save(self, args, state, control, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_save(args, state, control, **kwargs)
-
-        def on_train_end(self, args, state, control, **kwargs):  # type: ignore[no-untyped-def]
-            return self._inner.on_train_end(args, state, control, **kwargs)
-
-        @property
-        def adapter(self) -> ForeignTrainerAdapter:
-            return self._inner.adapter
-
-        @property
-        def last_result(self) -> BridgeStepResult | None:
-            return self._inner.last_result
-
-        @property
-        def framework(self) -> str:
-            return self._inner.framework
-
-    return _HFWeTrainCallback()
 
 
 def attach_hf_trainer_callback(trainer: Any, callback: Any) -> Any:

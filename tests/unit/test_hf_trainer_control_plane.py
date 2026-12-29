@@ -6,6 +6,7 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -39,3 +40,36 @@ def test_hf_trainer_ab_marks_effective(tmp_path: Path) -> None:
     assert summary["checks"]["framework_tag_huggingface"] is True
     if importlib.util.find_spec("matplotlib") is not None:
         assert (tmp_path / "hf" / "plots" / "lr_compare.png").is_file()
+
+
+@pytest.mark.parametrize("direct", [True, False], ids=["direct", "builder"])
+def test_hf_trainer_native_callback_dispatch(tmp_path: Path, direct: bool) -> None:
+    pytest.importorskip("transformers")
+    from transformers.trainer_callback import CallbackHandler, DefaultFlowCallback, TrainerControl, TrainerState
+
+    from wetrain import Experiment, HFTrainerWeTrainCallback, build_hf_trainer_callback
+
+    experiment = Experiment("hf-observe").artifacts(tmp_path).goal(max_steps=2)
+    optimizer = SimpleNamespace(param_groups=[{"lr": 0.01}])
+    handler = CallbackHandler([DefaultFlowCallback], None, None, optimizer, None)
+    if direct:
+        callback = HFTrainerWeTrainCallback(experiment.foreign_adapter())
+    else:
+        callback = build_hf_trainer_callback(experiment.bridge())
+    handler.add_callback(callback)
+
+    state, control = TrainerState(), TrainerControl()
+    handler.on_init_end(None, state, control)
+    handler.on_train_begin(None, state, control)
+    handler.on_epoch_begin(None, state, control)
+    for step in (1, 2):
+        state.global_step = step
+        handler.on_log(None, state, control, {"loss": 1 / step})
+        assert control.should_training_stop is (step == 2)
+    handler.on_train_end(None, state, control)
+
+    assert callback.last_result is not None
+    assert callback.last_result.state.step == 2
+    assert callback.adapter.optimizer is optimizer
+    assert optimizer.param_groups[0]["lr"] == 0.01
+    assert not callback.adapter.applied
