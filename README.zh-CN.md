@@ -15,7 +15,9 @@
 
 ## 快速开始
 
-Python 3.10+ · CPU · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
+Python 3.10+ · CPU · [v0.1.1](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.1)
+
+本次修复 Python 3.10 下影子分支的异步超时处理，并改进 TRL 回调的类型检查。升级请运行 `python -m pip install --upgrade wetrain`。
 
 从 [PyPI](https://pypi.org/project/wetrain/) 安装即可运行六个离线演示，无需 GPU 或下载模型。
 
@@ -301,7 +303,7 @@ wetrain-control doctor --format markdown
 
 | 项目 | 状态 |
 | --- | --- |
-| 版本 | v0.1.0 |
+| 版本 | v0.1.1 |
 | 运行环境 | Python >= 3.10 |
 | License | MIT |
 | 测试 | [复现与验证](arxiv_repro/README.zh-CN.md) |

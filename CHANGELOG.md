@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- On Python 3.10, a shadow branch that exceeds its asynchronous deadline now reports a timeout separately from other execution errors.
+- Static checking of the TRL callback no longer requires optional Transformers types. At runtime the callback still inherits TrainerCallback when importable and falls back to object otherwise.
+- Test infrastructure only. JAX and Keras jobs install SciPy, the TensorFlow CPU 2.20 job pins NumPy 2.2.6, and runtime fixtures explicitly authorize their mutations. Base dependencies and default intervention permissions are unchanged.
+
 ## 0.1.0
 
-First public release of WeTrain. See the [release notes](RELEASE_NOTES.md) for installation, supported workloads and evaluation limits.
+First public release of WeTrain. See the [release notes](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0) for installation, supported workloads and evaluation limits.
 
 - Bridge adapters for framework-owned loops and managed PyTorch execution.
 - Pre-update gates, distributed decisions, rollback and experiment replay.

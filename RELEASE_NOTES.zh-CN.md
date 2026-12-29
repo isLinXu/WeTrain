@@ -1,13 +1,19 @@
-# WeTrain v0.1.0 发布说明
+# WeTrain v0.1.1 发布说明
 
 [English](RELEASE_NOTES.md) · [技术报告](arxiv_repro/paper/main.pdf) · [复现指南](arxiv_repro/README.zh-CN.md)
+
+## 0.1.1 兼容性修复
+
+- Python 3.10 下，影子分支达到异步超时上限时会正确记录为超时，便于与其他执行错误区分。
+- TRL 回调的静态类型检查不再依赖可选的 Transformers。运行时可导入时仍继承原生 TrainerCallback，否则回退到 object。
+- 仅测试环境有变化。JAX 与 Keras 测试补充 SciPy，TensorFlow CPU 2.20 测试固定 NumPy 2.2.6。运行时测试显式授权所需变更。基础安装依赖和默认干预权限保持不变。
 
 WeTrain 为训练 Agent 提供提出、审核和记录干预的接口。通过 Bridge 接入后，原生框架继续管理优化器、分布式循环和检查点。初次接入建议先观察训练状态，再通过显式策略授权学习率变更。
 
 安装并运行首个 CPU 演示。其余演示可通过 `wetrain demo --help` 查看。
 
 ```bash
-python -m pip install wetrain==0.1.0
+python -m pip install --upgrade wetrain==0.1.1
 python -m wetrain demo safety
 ```
 

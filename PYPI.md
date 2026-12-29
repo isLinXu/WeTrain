@@ -20,4 +20,4 @@ The safety demo injects a bad label at step 8. Compare the validation error afte
 
 For PyTorch workloads, install the appropriate PyTorch build separately. Clone the repository to access the research scripts and archived evaluations.
 
-[Source and demos](https://github.com/isLinXu/WeTrain) · [中文](https://github.com/isLinXu/WeTrain/blob/main/README.zh-CN.md) · [Integration guide](https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md) · [Technical report](https://github.com/isLinXu/WeTrain/blob/main/arxiv_repro/paper/main.pdf)
+[Interactive demos](https://islinxu.github.io/WeTrain/#demos) · [Source and demos](https://github.com/isLinXu/WeTrain) · [中文](https://github.com/isLinXu/WeTrain/blob/main/README.zh-CN.md) · [Integration guide](https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md) · [Technical report](https://github.com/isLinXu/WeTrain/blob/main/arxiv_repro/paper/main.pdf)

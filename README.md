@@ -15,7 +15,9 @@ The plot shows a synthetic regression task. The three comparisons below it come 
 
 ## Quick start
 
-Python 3.10+ · CPU · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
+Python 3.10+ · CPU · [v0.1.1](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.1)
+
+This patch fixes asynchronous shadow branch timeouts on Python 3.10 and improves TRL callback type checking. Upgrade with `python -m pip install --upgrade wetrain`.
 
 Install from [PyPI](https://pypi.org/project/wetrain/). The six offline demos run without a GPU or model downloads.
 
@@ -301,7 +303,7 @@ wetrain-control doctor --format markdown
 
 | Item | Status |
 | --- | --- |
-| Version | v0.1.0 |
+| Version | v0.1.1 |
 | Runtime | Python >= 3.10 |
 | License | MIT |
 | Tests | [Reproduction checks](arxiv_repro/README.md) |

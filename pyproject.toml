@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wetrain"
-version = "0.1.0"
+version = "0.1.1"
 description = "Agent-native training control plane for managed and framework-owned loops."
 readme = "PYPI.md"
 requires-python = ">=3.10"
@@ -35,10 +35,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/isLinXu/WeTrain"
+Homepage = "https://islinxu.github.io/WeTrain/"
 Repository = "https://github.com/isLinXu/WeTrain"
 Issues = "https://github.com/isLinXu/WeTrain/issues"
-Documentation = "https://github.com/isLinXu/WeTrain/blob/v0.1.0/docs/integration-guide.md"
+Documentation = "https://github.com/isLinXu/WeTrain/blob/v0.1.1/docs/integration-guide.md"
 
 [project.optional-dependencies]
 repro = ["numpy>=1.24,<3"]

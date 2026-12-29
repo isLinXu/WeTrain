@@ -1,13 +1,19 @@
-# WeTrain v0.1.0
+# WeTrain v0.1.1
 
 [中文](RELEASE_NOTES.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Reproduction guide](arxiv_repro/README.md)
+
+## Compatibility fixes in 0.1.1
+
+- On Python 3.10, a shadow branch that exceeds its asynchronous deadline now reports a timeout separately from other execution errors.
+- Static checking of the TRL callback no longer requires optional Transformers types. At runtime the callback still inherits TrainerCallback when importable and falls back to object otherwise.
+- Test infrastructure only. JAX and Keras jobs install SciPy, the TensorFlow CPU 2.20 job pins NumPy 2.2.6, and runtime fixtures explicitly authorize their mutations. Base dependencies and default intervention permissions are unchanged.
 
 WeTrain gives training agents a way to propose changes that the host trainer can check, apply and record. A trainer using the bridge keeps its optimizer, distributed loop and native checkpoints. Start with observation and opt into learning-rate changes through an explicit policy.
 
 Install the package and run the first CPU demo. Use `wetrain demo --help` to list all six.
 
 ```bash
-python -m pip install wetrain==0.1.0
+python -m pip install --upgrade wetrain==0.1.1
 python -m wetrain demo safety
 ```
 
