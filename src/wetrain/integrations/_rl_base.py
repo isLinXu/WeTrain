@@ -14,6 +14,7 @@ from typing import Any
 
 from wetrain.agents.collapse_monitor import CollapseReport, CollapseSpectralMonitor
 from wetrain.core.bridge import GenericTrainingBridge
+from wetrain.governance._metrics import metric_float
 from wetrain.governance.capabilities import LearningRateBinding
 from wetrain.governance.pre_commit_gate import PreCommitDecision, PreCommitGate
 from wetrain.integrations.foreign import ForeignTrainerAdapter
@@ -33,14 +34,14 @@ def normalize_aliased_metrics(
     """
     out: dict[str, float] = {}
     for k, v in raw_metrics.items():
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            val = float(v)
-            if not drop_non_finite or isfinite(val):
-                key = str(k)
-                out[key] = val
-                alias = aliases.get(key)
-                if alias is not None and alias not in out:
-                    out[alias] = val
+        val = metric_float(v)
+        if val is None or (drop_non_finite and not isfinite(val)):
+            continue
+        key = str(k)
+        out[key] = val
+        alias = aliases.get(key)
+        if alias is not None and alias not in out:
+            out[alias] = val
     return out
 
 

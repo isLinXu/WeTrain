@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from math import isfinite
 from typing import Any
 
+from wetrain.governance._metrics import scalar_metrics
+
 
 @dataclass(slots=True)
 class PreCommitGatePolicy:
@@ -142,39 +144,45 @@ class PreCommitGate:
         """Decide whether to commit ``optim_step``, skip it, or roll back to a safe anchor."""
         del step
         triggers: list[str] = []
+        values = scalar_metrics(metrics)
+        # Legacy thresholds accept numeric strings and other float-convertible
+        # Python values. Check these for NaN and infinity before comparing limits.
+        for key, limit in (
+            (self.policy.kl_metric, self.policy.max_kl),
+            (self.policy.grad_norm_metric, self.policy.max_grad_norm),
+        ):
+            if limit is None or key in values or key not in metrics:
+                continue
+            raw = metrics[key]
+            if not isinstance(raw, bool) and not hasattr(raw, "ndim"):
+                values[key] = float(raw)
 
         if self.policy.reject_non_finite:
-            for key, raw in metrics.items():
-                if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-                    if not isfinite(float(raw)):
-                        triggers.append(f"non_finite:{key}")
+            for key, value in values.items():
+                if not isfinite(value):
+                    triggers.append(f"non_finite:{key}")
 
-        if self.policy.max_kl is not None and self.policy.kl_metric in metrics:
-            kl_val = float(metrics[self.policy.kl_metric])
+        if self.policy.max_kl is not None and self.policy.kl_metric in values:
+            kl_val = values[self.policy.kl_metric]
             if isfinite(kl_val) and kl_val > self.policy.max_kl:
                 triggers.append(f"kl_exceeded:{kl_val:.4f}>{self.policy.max_kl:.4f}")
 
-        if self.policy.max_grad_norm is not None and self.policy.grad_norm_metric in metrics:
-            gn_val = float(metrics[self.policy.grad_norm_metric])
+        if self.policy.max_grad_norm is not None and self.policy.grad_norm_metric in values:
+            gn_val = values[self.policy.grad_norm_metric]
             if isfinite(gn_val) and gn_val > self.policy.max_grad_norm:
                 triggers.append(f"grad_norm_exceeded:{gn_val:.4f}>{self.policy.max_grad_norm:.4f}")
 
-        loss_val: float | None = None
-        if self.policy.loss_metric in metrics:
-            raw_loss = metrics[self.policy.loss_metric]
-            if isinstance(raw_loss, (int, float)) and not isinstance(raw_loss, bool):
-                cand = float(raw_loss)
-                if isfinite(cand):
-                    loss_val = cand
-                    if (
-                        self.policy.max_loss_ratio is not None
-                        and self._healthy_loss_ema is not None
-                        and self._healthy_loss_ema > 1e-8
-                        and cand > self._healthy_loss_ema * self.policy.max_loss_ratio
-                    ):
-                        triggers.append(
-                            f"loss_spike:{cand:.4f}>{self._healthy_loss_ema * self.policy.max_loss_ratio:.4f}"
-                        )
+        loss_val = values.get(self.policy.loss_metric)
+        if loss_val is not None and not isfinite(loss_val):
+            loss_val = None
+        if (
+            loss_val is not None
+            and self.policy.max_loss_ratio is not None
+            and self._healthy_loss_ema is not None
+            and self._healthy_loss_ema > 1e-8
+            and loss_val > self._healthy_loss_ema * self.policy.max_loss_ratio
+        ):
+            triggers.append(f"loss_spike:{loss_val:.4f}>{self._healthy_loss_ema * self.policy.max_loss_ratio:.4f}")
 
         anchor = self.active_anchor
         anchor_step = anchor[0] if anchor is not None else None

@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from math import isfinite
 from typing import Any, Protocol
 
+from wetrain.governance._metrics import metric_float, scalar_metrics
 from wetrain.governance.pre_commit_gate import PreCommitDecision, PreCommitGate
 
 DEFAULT_RISK_MAX_METRICS: frozenset[str] = frozenset(
@@ -208,13 +209,14 @@ def aggregate_rank_metrics(
     for r_idx, metrics in enumerate(rank_list):
         rank_bad = False
         for key, raw in metrics.items():
-            if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-                val = float(raw)
-                if not isfinite(val):
-                    non_finite_keys.add(str(key))
-                    rank_bad = True
-                else:
-                    buckets.setdefault(str(key), []).append(val)
+            val = metric_float(raw)
+            if val is None:
+                continue
+            if not isfinite(val):
+                non_finite_keys.add(str(key))
+                rank_bad = True
+            else:
+                buckets.setdefault(str(key), []).append(val)
         if rank_bad:
             failing_ranks.append(r_idx)
 
@@ -266,7 +268,8 @@ class DistributedPreCommitBarrier:
         proposed_new_lr: float | None = None,
     ) -> DistributedPreCommitDecision:
         """Gather local metrics across ranks, evaluate on Rank 0, broadcast identical decision."""
-        gathered = self.backend.all_gather_objects(dict(local_metrics))
+        # Extract on the originating rank. Never pickle device tensors or autograd graphs.
+        gathered = self.backend.all_gather_objects(scalar_metrics(local_metrics))
 
         decision: DistributedPreCommitDecision | None = None
         if self.rank == 0:
@@ -318,17 +321,18 @@ class DistributedPreCommitBarrier:
             for r in range(world_size)
         ]
         # Stage all ranks' local payloads before rank-0 gather + broadcast.
-        for r, metrics in enumerate(per_rank_metrics):
+        payloads = [scalar_metrics(metrics) for metrics in per_rank_metrics]
+        for r, payload in enumerate(payloads):
             backend = barriers[r].backend
             assert isinstance(backend, _InMemoryRankBackend)
-            backend.stage_local_object(dict(metrics))
+            backend.stage_local_object(payload)
 
         results: list[DistributedPreCommitDecision] = []
         for r in range(world_size):
             results.append(
                 barriers[r].evaluate_synchronized(
                     step=step,
-                    local_metrics=per_rank_metrics[r],
+                    local_metrics=payloads[r],
                     proposed_new_lr=proposed_new_lr if r == 0 else None,
                 )
             )

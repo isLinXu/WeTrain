@@ -22,6 +22,7 @@ from math import isfinite
 from typing import Any
 
 from ..core.bridge import BridgeStepResult, GenericTrainingBridge
+from ..governance._metrics import metric_float
 from ..governance.capabilities import (
     DataWeightsBinding,
     LearningRateBinding,
@@ -126,14 +127,15 @@ def _extract_numeric_mapping(
         else:
             items = ()
         for attr_name in ("loss", "grad_norm", "kl", "entropy", "reward"):
-            val = getattr(source, attr_name, None)
-            if isinstance(val, (int, float)) and not isinstance(val, bool) and (not drop_non_finite or isfinite(float(val))):
+            val = metric_float(getattr(source, attr_name, None))
+            if val is not None and (not drop_non_finite or isfinite(val)):
                 key = f"{prefix}{attr_name}" if prefix else attr_name
-                out.setdefault(key, float(val))
+                out.setdefault(key, val)
     for k, v in items:
-        if isinstance(v, (int, float)) and not isinstance(v, bool) and (not drop_non_finite or isfinite(float(v))):
+        val = metric_float(v)
+        if val is not None and (not drop_non_finite or isfinite(val)):
             key = f"{prefix}{k}" if prefix else str(k)
-            out[key] = float(v)
+            out[key] = val
     return out
 
 

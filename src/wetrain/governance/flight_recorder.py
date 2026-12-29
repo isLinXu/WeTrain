@@ -16,6 +16,7 @@ from pathlib import Path
 from time import time
 from typing import Any
 
+from wetrain.governance._metrics import scalar_metrics
 from wetrain.governance.pre_commit_gate import (
     PreCommitDecision,
     PreCommitGate,
@@ -44,11 +45,7 @@ class FlightRecord:
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> FlightRecord:
         raw_metrics = payload.get("metrics", {})
-        clean_metrics = {
-            str(k): float(v)
-            for k, v in (raw_metrics.items() if isinstance(raw_metrics, Mapping) else ())
-            if isinstance(v, (int, float)) and not isinstance(v, bool)
-        }
+        clean_metrics = scalar_metrics(raw_metrics) if isinstance(raw_metrics, Mapping) else {}
         return cls(
             step=int(payload["step"]),
             learning_rate=float(payload.get("learning_rate", 0.0)),
@@ -88,15 +85,10 @@ class FlightRecorder:
         interventions: Mapping[str, Any] | None = None,
         tags: Mapping[str, Any] | None = None,
     ) -> FlightRecord:
-        clean_metrics = {
-            str(k): float(v)
-            for k, v in metrics.items()
-            if isinstance(v, (int, float)) and not isinstance(v, bool)
-        }
         entry = FlightRecord(
             step=int(step),
             learning_rate=float(learning_rate),
-            metrics=clean_metrics,
+            metrics=scalar_metrics(metrics),
             committed=decision.commit if decision is not None else True,
             rolled_back=decision.should_rollback if decision is not None else False,
             pre_commit_reason=decision.reason if decision is not None else "healthy",
