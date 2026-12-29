@@ -10,18 +10,20 @@ to the optimizer -> set ``control.should_training_stop = True`` when stopped.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from wetrain.core.bridge import GenericTrainingBridge
 from wetrain.governance.pre_commit_gate import PreCommitDecision, PreCommitGate
 from wetrain.integrations._rl_base import normalize_aliased_metrics
 from wetrain.integrations.foreign import ForeignTrainerAdapter
 
-try:  # pragma: no cover - optional runtime inheritance
-    from transformers import TrainerCallback as _BaseCallback
-except Exception:  # pragma: no cover - zero-dep fallback
-    class _BaseCallback:  # type: ignore[no-redef]
-        pass
+if TYPE_CHECKING:
+    _BaseCallback = object
+else:
+    try:
+        from transformers import TrainerCallback as _BaseCallback
+    except Exception:  # Optional Transformers installation may be unavailable.
+        _BaseCallback = object
 
 
 _TRL_METRIC_ALIASES: dict[str, str] = {
