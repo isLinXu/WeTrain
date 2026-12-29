@@ -40,11 +40,11 @@ def coerce_research_loop(value: Any, *, name: str) -> AutoResearchLoop:
 
 
 def load_workload_factory(spec: str) -> Any:
-    module_name, separator, callable_name = spec.partition(":")
+    module_name, separator, callable_name = spec.rpartition(":")
     if not separator or not module_name or not callable_name:
         raise SystemExit("Factory must be specified as module:function or /path/to/file.py:function")
     module_path = Path(module_name)
-    if module_path.exists():
+    if module_path.is_file():
         module_id = f"wetrain_workload_{abs(hash(str(module_path.resolve())))}"
         module_spec = importlib.util.spec_from_file_location(module_id, module_path)
         if module_spec is None or module_spec.loader is None:

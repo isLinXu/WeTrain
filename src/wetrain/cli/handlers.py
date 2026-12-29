@@ -524,8 +524,15 @@ def handle_track_run(args: argparse.Namespace) -> int:
 
 def handle_serve(args: argparse.Namespace) -> int:
     """Start the WeTrain FastAPI server using uvicorn."""
-    import uvicorn
+    from importlib.util import find_spec
 
+    missing = [name for name in ("uvicorn", "fastapi") if find_spec(name) is None]
+    if missing:
+        raise SystemExit(
+            f"wetrain serve requires {', '.join(missing)}. "
+            'Install the server dependencies with python -m pip install "wetrain[server]".'
+        )
+    import uvicorn
 
     uvicorn.run(
         "wetrain.server.app:app",

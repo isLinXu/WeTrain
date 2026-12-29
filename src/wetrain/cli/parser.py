@@ -35,11 +35,34 @@ from .safety_demo import handle_safety
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="wetrain", description="WeTrain local runtime utilities.")
+    parser = argparse.ArgumentParser(
+        prog="wetrain",
+        description="Test training policies and inspect runs with WeTrain.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Try a CPU demo without a model download:\n"
+            "  wetrain demo safety          Compare three ways to handle a bad update.\n"
+            "  wetrain demo safety --clean  Repeat with clean data.\n"
+            "  wetrain demo --help          Explore all six demos.\n"
+            "Replay your own CSV (step, grad_norm, optional committed):\n"
+            "  wetrain-control replay run.csv --max-grad-norm 6 --html-out report.html"
+        ),
+    )
     parser.add_argument("--version", action="version", version=f"wetrain {__version__}")
     subcommands = parser.add_subparsers(dest="command", required=True)
 
-    demo = subcommands.add_parser("demo", help="Run offline demonstrations.")
+    demo = subcommands.add_parser(
+        "demo",
+        help="Run offline demonstrations.",
+        description="Run a CPU demo with synthetic inputs and no extra dependencies.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  wetrain demo safety\n"
+            "  wetrain demo safety --clean\n"
+            "  wetrain demo replay --max-kl 0.2 --json"
+        ),
+    )
     demos = demo.add_subparsers(dest="demo_name", required=True)
     for name, description in (
         ("safety", "Compare AdamW fault handling on CPU."),
