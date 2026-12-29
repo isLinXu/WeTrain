@@ -6,7 +6,7 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.repository == 'isLinXu/WeTrain' && github.ref == 'refs/tags/v0.1.3'
+    if: github.repository == 'isLinXu/WeTrain' && github.ref == 'refs/tags/v0.1.4'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -17,10 +17,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.1.3 --repo isLinXu/WeTrain --dir dist \
-            --pattern wetrain-0.1.3-py3-none-any.whl --pattern wetrain-0.1.3.tar.gz
+          gh release download v0.1.4 --repo isLinXu/WeTrain --dir dist \
+            --pattern wetrain-0.1.4-py3-none-any.whl --pattern wetrain-0.1.4.tar.gz
           sha256sum --check <<'HASHES'
-          faddff920750b2eb9fdc4db07f39e1187cf074aeffa95dfaff7becf096e9dfee  dist/wetrain-0.1.3-py3-none-any.whl
-          e72714c4d3599c96c3514fee7a9056a12b02a59be9cd49ad9122c13989ebd133  dist/wetrain-0.1.3.tar.gz
+          81c53b0ca8c74c2436e670a776ed9ed8e07bb695acf287ba10f24dd00222901a  dist/wetrain-0.1.4-py3-none-any.whl
+          80d8b0b20e8beddcbf72ee78ea338263890f286eaa9469f47a767c9e2cd7b605  dist/wetrain-0.1.4.tar.gz
           HASHES
       - uses: pypa/gh-action-pypi-publish@release/v1
