@@ -33,7 +33,7 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Lint (ruff)
-        run: python -m ruff check src
+        run: python -m ruff check src examples/quickstart_*.py tests/integration/test_quickstart_*.py
 
       - name: Type check (mypy)
         run: python -m mypy src --python-version ${{ matrix.python-version }}
@@ -66,6 +66,15 @@ jobs:
         run: wetrain-control replay examples/replay_updates.csv --max-grad-norm 6 --html-out report.html
       - name: Test the CLI and documentation examples
         run: python -m pytest -q tests/unit/test_cli_onboarding.py tests/unit/test_replay_csv.py tests/unit/test_readme_quickstart.py
+      - name: Exercise a real optimizer and replay its trace on Windows
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python examples/quickstart_pytorch.py --log-path windows.wtflight.jsonl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wetrain-control replay windows.wtflight.jsonl --max-grad-norm 6 --html-out windows.html
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests/integration/test_quickstart_pytorch.py tests/unit/test_readme_quickstart.py
 
   lightning-cpu:
     runs-on: ubuntu-latest
@@ -84,9 +93,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]" numpy
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -e ".[lightning]"
+          python -m pip install -e ".[lightning]" lightning
       - name: Verify real PyTorch Lightning control
-        run: python -m pytest -q tests/integration/test_lightning_control_e2e.py
+        run: python -m pytest -q tests/integration/test_lightning_control_e2e.py tests/integration/test_quickstart_lightning.py
 
   huggingface-cpu:
     runs-on: ubuntu-latest
@@ -110,11 +119,42 @@ jobs:
       - name: Verify real Hugging Face Trainer control
         run: |
           python -m pytest -q \
+            tests/integration/test_quickstart_hf.py \
             tests/unit/test_hf_trainer_control_plane.py \
             tests/integration/test_hf_trainer_distributed_control.py \
             tests/integration/test_hf_trainer_data_weight_binding.py \
             tests/integration/test_foreign_framework_e2e.py \
             -k "hf_trainer or hf_validation or hf_native"
+
+  trainer-quickstarts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - example: hf
+            dependencies: '".[huggingface]" "transformers>=4.51,<5"'
+          - example: trl
+            dependencies: '".[trl]" matplotlib'
+    env:
+      HF_HUB_OFFLINE: "1"
+      HF_DATASETS_OFFLINE: "1"
+      OMP_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch and selected framework
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ${{ matrix.dependencies }} pytest
+      - name: Run offline training and compare with the native trainer
+        run: python -m pytest -q tests/integration/test_quickstart_${{ matrix.example }}.py
+      - name: Verify governed TRL training and optional plots
+        if: matrix.example == 'trl'
+        run: python -m pytest -q tests/unit/test_trl_sft_control_plane.py
 
   jax-keras-optax:
     runs-on: ubuntu-latest
