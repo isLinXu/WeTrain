@@ -127,7 +127,7 @@ def check_demo(
             report.add(CheckResult(name=name, kind="demo", status="failed", detail=tail, seconds=elapsed))
 
 
-def check_pytest(report: Report, name: str, paths: list[str]) -> None:
+def check_pytest(report: Report, name: str, paths: list[str], *, timeout: int = 300) -> None:
     isolated_paths = [
         str(ROOT / value) if not value.startswith("-") and (ROOT / value).exists() else value
         for value in paths
@@ -136,7 +136,7 @@ def check_pytest(report: Report, name: str, paths: list[str]) -> None:
     # A repository data folder such as ./datasets must not appear as a Python
     # namespace package and fool optional-dependency checks in HF integrations.
     with tempfile.TemporaryDirectory(prefix=f"wetrain-{name}-pytest-") as cwd:
-        code, out, elapsed = run_cmd(args, timeout=300, cwd=cwd)
+        code, out, elapsed = run_cmd(args, timeout=timeout, cwd=cwd)
     if code == 0:
         summary = next((line for line in out.splitlines() if "passed" in line), "ok")
         report.add(CheckResult(name=name, kind="pytest", status="passed", detail=summary.strip(), seconds=elapsed))
@@ -151,6 +151,8 @@ def check_import_api(report: Report) -> None:
     start = time.monotonic()
     code = """
 from wetrain.integrations import (
+    TrainingMonitor,
+    attach,
     ForeignTrainerAdapter,
     PyTorchLoopAdapter,
     OptaxLoopAdapter,
@@ -256,6 +258,18 @@ def main() -> int:
         report.add(CheckResult(name="keras_real_control", kind="pytest", status="skipped", detail="keras missing"))
 
     trl_missing = sorted(set(missing_mods("trl", "datasets") + hf_missing))
+    for framework, missing in (
+        ("pytorch", missing_mods("torch")),
+        ("hf", hf_missing),
+        ("trl", trl_missing),
+        ("lightning", [] if has_mod("lightning") else missing_mods("pytorch_lightning")),
+    ):
+        name = f"quickstart_{framework}"
+        if missing:
+            report.add(CheckResult(name=name, kind="pytest", status="skipped", detail=f"{'/'.join(missing)} missing"))
+        else:
+            check_pytest(report, name, [f"tests/integration/test_{name}.py"])
+
     if not trl_missing:
         check_demo(
             report,
@@ -420,6 +434,9 @@ print("unsloth_import_ok", getattr(unsloth, "__version__", "?"))
          "tests/integration/test_foreign_native_action_binding.py",
          "tests/integration/test_framework_neutral_training.py",
          "tests/integration/test_adaptive_lr_real_training.py"],
+        # These seven modules spawn fresh two-rank workers for each distributed
+        # case. Keep their own per-case deadlines, allow for repeated imports.
+        timeout=1200,
     )
     if has_mod("pytorch_lightning"):
         check_pytest(

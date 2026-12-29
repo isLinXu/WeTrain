@@ -32,10 +32,11 @@ def _load_example(name: str):
 )
 def test_trl_sft_ab_marks_effective(tmp_path: Path) -> None:
     mod = _load_example("trl_sft_wetrain_demo.py")
-    code = mod.main(["--root", str(tmp_path / "trl"), "--ab", "--max-steps", "8"])
+    plot = importlib.util.find_spec("matplotlib") is not None
+    code = mod.main(["--root", str(tmp_path / "trl"), "--ab", "--max-steps", "8", "--plot" if plot else "--no-plot"])
     assert code == 0
     summary = json.loads((tmp_path / "trl" / "trl_sft_summary.json").read_text(encoding="utf-8"))
     assert summary["effective"] is True
     assert summary["checks"]["baseline_lr_stable"] is True
     assert summary["checks"]["wetrain_intervened"] is True
-    assert (tmp_path / "trl" / "plots" / "lr_compare.png").is_file()
+    assert (tmp_path / "trl" / "plots" / "lr_compare.png").is_file() is plot

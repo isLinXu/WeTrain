@@ -1,0 +1,3 @@
+# Keep the runnable CPU examples with the source distribution.
+include examples/quickstart_*.py
+include examples/replay_updates.csv
