@@ -1,15 +1,34 @@
 # WeTrain · Training Harness & Runtime
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain?color=0073b7&label=PyPI)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain?color=0073b7&label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 [![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
 
 [English](README.md) · [在线演示](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [PyTorch](#pytorch) · [策略回放](#在历史数据上试规则) · [框架接入](#框架接入) · [六个演示](#六个-cpu-演示) · [论文](#论文与实验数据)
 
-**想知道一次训练里哪些更新值得检查？** WeTrain 可以记录现有训练的指标，用同一份日志试不同的规则，再由你的训练循环决定是否跳过异常更新。
+**别让一个坏批次影响后面的每一步。** 一次 NaN 梯度就可能同时写坏权重和 AdamW 的动量。WeTrain 在优化器更新前检查梯度，让你能跳过这一步，继续用原来的训练循环、调度器和检查点。
 
-### 两行接入
+### 两行开启训练保护
 
-在已有训练环境中运行 `python -m pip install --upgrade wetrain` 安装 [WeTrain v0.1.3](https://pypi.org/project/wetrain/0.1.3/)。创建 PyTorch 优化器后加两行。
+在已有训练环境中运行 `python -m pip install wetrain==0.1.4`，从 [PyPI](https://pypi.org/project/wetrain/0.1.4/) 安装 WeTrain。创建优化器后加两行即可开启保护。只想先看指标？可选[只读监控](#只读监控)。
+
+```python
+import wetrain
+guard = wetrain.protect(optimizer, max_grad_norm=10.0, lr_factor=0.5)
+```
+
+使用 **Hugging Face Trainer、TRL 或 Lightning** 时，把 `optimizer` 换成 `trainer`，在 `train()` 或 `fit()` 前接入。照常训练，调用 `guard.summary()` 查看记录，用 `guard.detach()` 移除保护。[运行四个框架的对照示例](#训练保护对照实验)
+
+| CPU 上尝试 5 次更新 | 保留的 AdamW 更新 | 最终权重与动量 |
+| --- | ---: | --- |
+| 正常训练 | 5 | 全部有限 |
+| 第 2 步注入 NaN | 5 | 出现非有限值 |
+| 同样的 NaN，开启保护 | 4 | 全部有限 |
+
+四个示例都在 AdamW 写入前清空了异常梯度。按上面的配置，随后三次有效更新分别使用各参数组当步原定学习率的 **50% → 75% → 100%**。范数阈值 10 只作演示。单独调用 `wetrain.protect(optimizer)` 只拦截 NaN 和无穷大，保持原学习率。
+
+### 只读监控
+
+同一版本也支持只读监控。创建 PyTorch 优化器后调用 `attach`，训练过程保持不变。
 
 ```python
 import wetrain
@@ -41,6 +60,28 @@ python -m wetrain demo safety --clean
 
 - **开发者** · 一张卡发现 NaN，其他卡还会继续更新吗？用 [Runtime](#pytorch) 在更新前检查，再[同步各卡的决定](#框架接入)，避免部分副本多走一步。
 - **研究者** · 阈值收紧后，会额外跳过哪些步骤？用 [Harness](#在历史数据上试规则) 在同一份记录上比较两套规则，先定位分歧，再用重训检验模型质量。
+
+## 训练保护对照实验
+
+先获取与 PyPI 版本匹配的示例脚本。已有 v0.1.4 源码的用户可直接进入项目根目录。
+
+```bash
+git clone --depth 1 --branch v0.1.4 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+```
+
+任选下表一行，依次执行两条命令。每个示例对两种故障分别运行三组真实训练，比较正常、故障未保护和故障受保护时的结果。模型和数据在本地生成。
+
+| 框架 | 从 PyPI 安装 | 运行 CPU 对照 |
+| --- | --- | --- |
+| [PyTorch · AdamW](examples/protect_pytorch.py) | `python -m pip install "wetrain[pytorch]==0.1.4"` | `python examples/protect_pytorch.py` |
+| [HF Trainer · BERT](examples/protect_hf.py) | `python -m pip install "wetrain[huggingface]==0.1.4"` | `python examples/protect_hf.py` |
+| [TRL · SFTTrainer，Python 3.11+](examples/protect_trl.py) | `python -m pip install "wetrain[trl]==0.1.4"` | `python examples/protect_trl.py` |
+| [Lightning · 梯度累积](examples/protect_lightning.py) | `python -m pip install "wetrain[lightning]==0.1.4"` | `python examples/protect_lightning.py` |
+
+**梯度正常，更新后才出错怎么办？** 四个示例还会在更新后把 AdamW 的一阶动量改成无穷大。开启 `rollback=True` 会同时还原这一步之前的参数和优化器状态。每次写入前都需要额外快照，数据位置、模型缓冲区、调度器和随机数状态不会回退。
+
+适用于单进程、全精度、原生 SGD、Adam 或 AdamW。Lightning 需使用单优化器自动优化。若框架先裁剪梯度，保护检查的是**裁剪后的梯度**。拦截后框架步数和调度器仍可能前进。自己管理循环时，可按 `guard.last_committed` 决定是否推进调度器。以上实验只验证故障后状态是否完好，不能据此推断精度提升。[接入方法与限制](docs/integration-guide.md#protect-native-training)
 
 ## PyTorch
 
@@ -120,37 +161,32 @@ import wetrain
 monitor = wetrain.attach(trainer)
 ```
 
-**从零试跑** · 先获取与发布版本对应的示例脚本。
-
-```bash
-git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
-cd WeTrain
-```
+**只读示例** · 使用[同一份 v0.1.4 示例脚本](#训练保护对照实验)，在项目根目录运行。
 
 任选下面一组命令，从 PyPI 安装 WeTrain 和对应框架，再用 CPU 训练模型。数据和初始权重都在本地生成。
 
 - [PyTorch · AdamW](examples/quickstart_pytorch.py) 跑 24 步，回放显示阈值 6 会拦下第 8 步。
   ```bash
-  python -m pip install "wetrain[pytorch]==0.1.3"
+  python -m pip install "wetrain[pytorch]==0.1.4"
   python examples/quickstart_pytorch.py
   ```
 - [Hugging Face · BERT 分类](examples/quickstart_hf.py) 跑 3 步，查看最后记录的损失。
   ```bash
-  python -m pip install "wetrain[huggingface]==0.1.3"
+  python -m pip install "wetrain[huggingface]==0.1.4"
   python examples/quickstart_hf.py
   ```
 - [TRL · SFTTrainer](examples/quickstart_trl.py) 用本地分词器微调小型 GPT-2，更新 2 次。需要 Python 3.11+。
   ```bash
-  python -m pip install "wetrain[trl]==0.1.3"
+  python -m pip install "wetrain[trl]==0.1.4"
   python examples/quickstart_trl.py
   ```
 - [Lightning · 梯度累积](examples/quickstart_lightning.py) 每两个批次更新一次，6 个批次对应 3 次更新。
   ```bash
-  python -m pip install "wetrain[lightning]==0.1.3"
+  python -m pip install "wetrain[lightning]==0.1.4"
   python examples/quickstart_lightning.py
   ```
 
-**从观察到干预** · 给 `attach` 传入 `log_path="run.wtflight.jsonl"` 可[保存日志并离线回放](docs/integration-guide.md#observe-native-training)。观察发生在更新后，不能拦截当前步。要在参数变化前拦截，参见 [PyTorch 更新前检查](#pytorch)。
+**从观察到干预** · 给 `attach` 传入 `log_path="run.wtflight.jsonl"` 可[保存日志并离线回放](docs/integration-guide.md#observe-native-training)。观察发生在更新后，不能拦截当前步。要在参数变化前拦截，可用 [protect](#训练保护对照实验) 或在[自己的循环中调用检查](#pytorch)。
 
 ### 需要控制训练时
 
@@ -366,7 +402,7 @@ Agent 提议修改，`InterventionPolicy` 限制写入范围，宿主执行支�
 
 | 项目 | 状态 |
 | --- | --- |
-| 版本 | v0.1.3 |
+| 版本 | v0.1.4 |
 | 运行环境 | Python >= 3.10 |
 | License | MIT |
 | 测试 | [持续集成](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |

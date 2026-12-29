@@ -1,15 +1,34 @@
 # WeTrain · Training Harness & Runtime
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain?color=0073b7&label=PyPI)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain?color=0073b7&label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 [![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
 
 [中文](README.zh-CN.md) · [Interactive demos](https://islinxu.github.io/WeTrain/#demos) · [PyTorch](#pytorch) · [Replay](#test-a-policy-on-past-runs) · [Frameworks](#frameworks) · [Six demos](#six-cpu-demos) · [Paper](#paper-and-experiment-data)
 
-**Which updates in your training run deserve a closer look?** Record metrics from your existing trainer, try different rules on the same log, then decide which updates your loop should skip.
+**Keep a bad batch out of AdamW’s memory.** A single NaN can corrupt the weights and the moving averages used by every subsequent update. WeTrain checks the gradients your optimizer is about to use. Keep your training loop, scheduler and checkpoints.
 
-### Connect in two lines
+### Protect an update in two lines
 
-Install [WeTrain v0.1.3](https://pypi.org/project/wetrain/0.1.3/) in your training environment with `python -m pip install --upgrade wetrain`. After creating your PyTorch optimizer, add two lines.
+Install [WeTrain v0.1.4 from PyPI](https://pypi.org/project/wetrain/0.1.4/) with `python -m pip install wetrain==0.1.4` in your existing training environment. Add two lines after creating your optimizer. Prefer to observe first? Use the [read-only monitor](#observe-without-changing-training).
+
+```python
+import wetrain
+guard = wetrain.protect(optimizer, max_grad_norm=10.0, lr_factor=0.5)
+```
+
+For **Hugging Face Trainer, TRL or Lightning**, pass `trainer` instead of `optimizer` before `train()` or `fit()`. Run your usual loop. Inspect `guard.summary()` and call `guard.detach()` when done. [Compare all four frameworks](#compare-protected-training).
+
+| Five attempts on CPU | AdamW updates retained | Final weights and moments |
+| --- | ---: | --- |
+| Clean training | 5 | Finite |
+| NaN at step 2 | 5 | Non-finite |
+| Same NaN with protection | 4 | Finite |
+
+In all four examples the guard clears the bad gradients before AdamW can write. With the settings above, the next three updates use **50% → 75% → 100%** of each group’s scheduled learning rate. The threshold is illustrative. `wetrain.protect(optimizer)` alone checks for NaN and infinity and leaves the learning rate unchanged.
+
+### Observe without changing training
+
+The same package includes a read-only monitor. Call `attach` after creating your PyTorch optimizer.
 
 ```python
 import wetrain
@@ -41,6 +60,28 @@ The curve is a synthetic regression. The three comparisons below it are separate
 
 - **Building a trainer?** Use the [runtime](#pytorch) to give each worker the same veto rule, then [synchronize the decision](#frameworks) so one bad rank cannot leave its peers an update ahead.
 - **Studying a policy?** Use the [harness](#test-a-policy-on-past-runs) to compare which steps two rules reject on the same trace. Spend the next training run measuring the effect on quality.
+
+## Compare protected training
+
+Get the example scripts for the matching PyPI release. If you already have the v0.1.4 checkout, start in its root directory.
+
+```bash
+git clone --depth 1 --branch v0.1.4 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+```
+
+Choose one row and run both commands. Each example runs two fault experiments, each with a clean baseline, an unguarded fault and a guarded fault. All use real backward passes and locally generated models and data.
+
+| Framework | Install from PyPI | Compare on CPU |
+| --- | --- | --- |
+| [PyTorch · AdamW](examples/protect_pytorch.py) | `python -m pip install "wetrain[pytorch]==0.1.4"` | `python examples/protect_pytorch.py` |
+| [HF Trainer · BERT](examples/protect_hf.py) | `python -m pip install "wetrain[huggingface]==0.1.4"` | `python examples/protect_hf.py` |
+| [TRL · SFTTrainer, Python 3.11+](examples/protect_trl.py) | `python -m pip install "wetrain[trl]==0.1.4"` | `python examples/protect_trl.py` |
+| [Lightning · accumulation](examples/protect_lightning.py) | `python -m pip install "wetrain[lightning]==0.1.4"` | `python examples/protect_lightning.py` |
+
+**What if the gradient looks fine?** Each example also injects infinity into AdamW’s first moment *after* an update. With `rollback=True` the guard restores the pre-step parameters and optimizer state. This costs a snapshot per attempted write. It does not rewind the data loader, buffers, scheduler or RNG.
+
+Use one process, full precision and a native SGD, Adam or AdamW optimizer. Lightning needs one automatic optimizer. The check sees gradients **after** any trainer clipping. Trainer step counts and schedules can advance even on a veto. For a custom loop, use `guard.last_committed` to advance an update-based scheduler. These fault injections test state integrity. Measuring accuracy requires separate evaluation. [Integration details and limits](docs/integration-guide.md#protect-native-training)
 
 ## PyTorch
 
@@ -120,37 +161,32 @@ import wetrain
 monitor = wetrain.attach(trainer)
 ```
 
-**Starting from scratch?** Get the example scripts from the matching release.
-
-```bash
-git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
-cd WeTrain
-```
+**Read-only examples** · Run these from the root of the [same v0.1.4 checkout](#compare-protected-training).
 
 Pick one pair of commands below. Each installs WeTrain and the framework from PyPI, then trains on CPU with locally generated data and weights.
 
 - [PyTorch · AdamW](examples/quickstart_pytorch.py) runs 24 updates. Replay shows a norm limit of 6 would skip step 8.
   ```bash
-  python -m pip install "wetrain[pytorch]==0.1.3"
+  python -m pip install "wetrain[pytorch]==0.1.4"
   python examples/quickstart_pytorch.py
   ```
 - [Hugging Face · BERT classification](examples/quickstart_hf.py) runs three updates and reports the last logged loss.
   ```bash
-  python -m pip install "wetrain[huggingface]==0.1.3"
+  python -m pip install "wetrain[huggingface]==0.1.4"
   python examples/quickstart_hf.py
   ```
 - [TRL · SFTTrainer](examples/quickstart_trl.py) fine-tunes a tiny GPT-2 for two updates using a local tokenizer. Requires Python 3.11+.
   ```bash
-  python -m pip install "wetrain[trl]==0.1.3"
+  python -m pip install "wetrain[trl]==0.1.4"
   python examples/quickstart_trl.py
   ```
 - [Lightning · gradient accumulation](examples/quickstart_lightning.py) turns six batches into three optimizer updates.
   ```bash
-  python -m pip install "wetrain[lightning]==0.1.3"
+  python -m pip install "wetrain[lightning]==0.1.4"
   python examples/quickstart_lightning.py
   ```
 
-**From observation to control** · Pass `log_path="run.wtflight.jsonl"` to `attach` to [record and replay a run](docs/integration-guide.md#observe-native-training). Observation happens after the update. To block a step before it changes parameters, use the [PyTorch gate](#pytorch).
+**From observation to control** · Pass `log_path="run.wtflight.jsonl"` to `attach` to [record and replay a run](docs/integration-guide.md#observe-native-training). Observation happens after the update. To veto a step, use [protect](#compare-protected-training) or enforce the [gate in your own loop](#pytorch).
 
 ### When you need training control
 
@@ -366,7 +402,7 @@ Agents propose changes. An explicit `InterventionPolicy` limits writes, and the 
 
 | Item | Status |
 | --- | --- |
-| Version | v0.1.3 |
+| Version | v0.1.4 |
 | Runtime | Python >= 3.10 |
 | License | MIT |
 | Tests | [Continuous integration](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |

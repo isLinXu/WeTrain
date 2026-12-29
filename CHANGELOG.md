@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Add opt-in `wetrain.protect` for a PyTorch optimizer, HF Trainer, TRL SFTTrainer or Lightning Trainer. Veto non-finite and oversized gradients before the native write.
+- Scale per-group learning rates during recovery under an intervention policy. Optionally undo a non-finite update by restoring both parameters and optimizer state.
+- Compare clean, fault-injected and guarded runs on CPU. Keep `attach` read-only and expose both paths in the bilingual guides and website.
+
 ## 0.1.3
 
 - Observe a PyTorch optimizer, Hugging Face Trainer, TRL SFTTrainer or Lightning Trainer with `wetrain.attach`. Inspect native progress, log timing and non-finite values without enabling interventions.

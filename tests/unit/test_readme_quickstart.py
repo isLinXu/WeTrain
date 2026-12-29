@@ -58,3 +58,19 @@ def test_readme_trainer_and_framework_commands():
             script = f"examples/quickstart_{key}.py"
             assert (ROOT / script).is_file()
             assert f'python -m pip install "wetrain[{extra}]=={version}"\n  python {script}' in readme
+            assert (ROOT / f"examples/protect_{key}.py").is_file()
+            assert f'`python -m pip install "wetrain[{extra}]=={version}"` | `python examples/protect_{key}.py`' in readme
+
+
+def test_readme_protect_snippet():
+    torch = pytest.importorskip("torch")
+    p = torch.nn.Parameter(torch.ones(()))
+    opt = torch.optim.SGD([p], lr=0.1)
+    scope = {"optimizer": opt}
+    exec(snippet("wetrain.protect(optimizer"), scope)
+    with scope["guard"] as guard:
+        for value in [11, 1, 1, 1]:
+            p.grad = torch.full_like(p, value)
+            opt.step()
+    assert guard.skipped == 1 and guard.committed == 3
+    assert p.item() == pytest.approx(1 - 0.1 * (0.5 + 0.75 + 1))

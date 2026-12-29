@@ -1,6 +1,6 @@
 # WeTrain API Reference
 
-> Version: 0.1.3
+> Version: 0.1.4
 > This document covers the core public API of WeTrain — the Agent-native Training OS.
 
 ---
@@ -18,6 +18,28 @@ surface. Direct imports of reachable flat shims still work, but emit a
 package is also a deprecated compatibility layer. The stability tiers, freeze
 rules, and deprecation sequence are defined in
 [public-api-surface.md](public-api-surface.md).
+
+### TrainingGuard
+
+`protect(target, *, max_grad_norm=None, lr_factor=1.0, recovery_steps=2, rollback=False, policy=None) -> TrainingGuard`
+
+Added in v0.1.4. Install the [native update guard](integration-guide.md#protect-native-training) before training.
+The guard is independent of `attach`. It records the last 100 outcomes in memory and writes no files.
+
+| Option | Contract |
+| --- | --- |
+| `target` | One native PyTorch SGD, Adam or AdamW, a Hugging Face Trainer, TRL SFTTrainer or automatic Lightning Trainer. Trainer binding is deferred until the optimizer exists. |
+| `max_grad_norm` | Optional positive finite upper bound on the global L2 norm of the optimizer's gradients. Equality passes. NaN and infinity always veto. |
+| `lr_factor` | Multiplier in (0, 1] for the first healthy update after a fault. The default disables scaling. |
+| `recovery_steps` | Positive integer number of accepted updates at reduced LR. Attempted writes that are vetoed or restored restart the window. Empty steps leave it unchanged. |
+| `policy` | Optional `InterventionPolicy` for `adjust_learning_rate`. Each group is checked before any is written. If one fails, the host rates apply to all groups and `lr_reason` reports the denial. A temporary change uses one budget call per step, including if a later rollback occurs. |
+| `rollback` | With `True`, copy parameters and per-parameter optimizer state before every accepted write. Restore both on non-finite values or a native exception. Exceptions still propagate. A corrupt starting snapshot raises `FloatingPointError`. |
+
+Inspect `guard.framework`, `attempts`, `committed`, `skipped` (including calls with no gradients), `restored` and `last_committed`.
+`guard.summary()` contains the counters and a copy of `history`. Each event has a one-based attempt `step`, `status`
+(`committed`, `skipped`, `restored` or `failed` on an unrecovered exception), `reason`, `grad_norm`, `lr_scale` and
+the first group's effective `learning_rate`. A non-finite norm or an unapplied learning rate is represented by `None`.
+Use a `with` block for exception-safe removal or call `guard.detach()`. A second guard on the same target raises `ValueError`.
 
 ### `attach(target, *, log_path=None) -> TrainingMonitor`
 

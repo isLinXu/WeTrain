@@ -1,26 +1,27 @@
-# WeTrain v0.1.3
+# WeTrain v0.1.4
 
-[中文](https://github.com/isLinXu/WeTrain/blob/v0.1.3/RELEASE_NOTES.zh-CN.md) · [Integration guide](https://github.com/isLinXu/WeTrain/blob/v0.1.3/docs/integration-guide.md#observe-native-training) · [PyPI](https://pypi.org/project/wetrain/0.1.3/) · [Previous release](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.2)
+[中文](https://github.com/isLinXu/WeTrain/blob/v0.1.4/RELEASE_NOTES.zh-CN.md) · [CPU examples](https://github.com/isLinXu/WeTrain/blob/v0.1.4/README.md#compare-protected-training) · [API](https://github.com/isLinXu/WeTrain/blob/v0.1.4/docs/API_REFERENCE.md#trainingguard) · [PyPI](https://pypi.org/project/wetrain/0.1.4/)
 
-Run `python -m pip install wetrain==0.1.3` in your training environment. After creating a PyTorch optimizer, add two lines to record metrics in your existing loop.
+WeTrain can now skip a bad batch before AdamW updates weights and moments. Existing `wetrain.attach` calls stay read-only. Run `python -m pip install wetrain==0.1.4` in your training environment and add two lines after creating the optimizer.
 
 ```python
 import wetrain
-monitor = wetrain.attach(optimizer)
+guard = wetrain.protect(optimizer, max_grad_norm=10.0, lr_factor=0.5)
 ```
 
-Pass `trainer` for Hugging Face Trainer, TRL SFTTrainer or Lightning. Train normally, then inspect `monitor.summary()` and call `monitor.detach()`. The summary distinguishes the current step from the last logged step. Observing updates leaves the host in charge of learning rates, checkpoints and stopping.
+- Pass `trainer` for HF Trainer, TRL SFTTrainer or Lightning. Train as usual, inspect `guard.summary()` and call `guard.detach()`.
+- The default veto checks for NaN and infinity. The example adds an upper norm bound and temporary LR scaling. Recovery uses 50%, 75%, then 100% of each group's scheduled rate.
+- Optional `rollback=True` snapshots parameters and optimizer state before each write. It can undo a non-finite update at the cost of additional memory and computation.
 
-## Try the complete workflow
+## Reproduce the comparison
 
 ```bash
-git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+git clone --depth 1 --branch v0.1.4 https://github.com/isLinXu/WeTrain.git
 cd WeTrain
-python -m pip install "wetrain[pytorch]==0.1.3"
-python examples/quickstart_pytorch.py --log-path run.wtflight.jsonl
-wetrain-control replay run.wtflight.jsonl --max-grad-norm 6 --html-out report.html
+python -m pip install "wetrain[pytorch]==0.1.4"
+python examples/protect_pytorch.py
 ```
 
-All 24 AdamW steps execute. A norm limit of 6 would have skipped step 8. Use a fresh log path each time. Preventing a live update requires a check before the optimizer runs.
+Each of the four offline CPU examples injects a NaN gradient at step 2 of 5. The unguarded fault corrupts the weights and AdamW state. The protected run retains four finite updates. Each example also injects infinity into the first moment after a write to test rollback.
 
-The [four CPU examples](https://github.com/isLinXu/WeTrain/blob/v0.1.3/README.md#frameworks) generate data and model weights locally. Tests compare monitored training against native runs, including sparse Trainer logs and Lightning gradient accumulation. The base installation still requires no training framework.
+Use a single process, full precision and one native SGD, Adam or AdamW optimizer. Lightning requires automatic optimization. The guard checks gradients after any trainer clipping. Global step, scheduler, data and RNG can advance on a rejected step. See the [integration guide](https://github.com/isLinXu/WeTrain/blob/v0.1.4/docs/integration-guide.md#protect-native-training) for the recovery boundary.

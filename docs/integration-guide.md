@@ -6,6 +6,7 @@ This guide explains how to integrate WeTrain with external training frameworks (
 
 ## Table of Contents
 
+- [Protect native training](#protect-native-training)
 - [Observe native training](#observe-native-training)
 - [Replay a training log before connecting a trainer](#offline-replay)
 
@@ -19,9 +20,68 @@ This guide explains how to integrate WeTrain with external training frameworks (
 
 ---
 
+## Protect native training
+
+Run `python -m pip install wetrain==0.1.4` in an existing PyTorch environment.
+For a fresh environment choose one framework extra from the [CPU comparisons](../README.md#compare-protected-training)
+and run the matching v0.1.4 example. Keep using your existing forward pass, backward pass and optimizer.
+
+```python
+import wetrain
+
+with wetrain.protect(optimizer, lr_factor=0.5, recovery_steps=2) as guard:
+    for batch in loader:
+        optimizer.zero_grad()
+        loss = compute_loss(model, batch)
+        loss.backward()
+        optimizer.step()
+        if guard.last_committed:
+            scheduler.step()  # only for schedules indexed by successful updates
+print(guard.summary())
+```
+
+Use the **trainer** as the target for Hugging Face or TRL. Lightning uses the same
+context manager with `trainer.fit(model, train_dataloaders=loader)` inside.
+
+```python
+with wetrain.protect(trainer, max_grad_norm=10.0, lr_factor=0.5) as guard:
+    trainer.train()
+print(guard.committed, guard.skipped, guard.restored)
+```
+
+### What happens at the optimizer boundary
+
+1. Inspect the gradients once per attempted update, after accumulation and any host clipping.
+   For Lightning, this happens after its closure computes the gradients. A threshold of 10 will
+   rarely fire if the trainer already clips at 1. Calibrate with your own measurements.
+2. With non-finite gradients or a norm above your optional limit, clear gradients and skip the
+   complete native write, including weight decay, Adam moments and optimizer step counters.
+   The trainer can still advance its scheduler, input stream and global step.
+3. Optionally reduce each parameter group's current LR. For two recovery steps with `lr_factor=0.5`,
+   a schedule of 0.01, 0.008, 0.006 becomes 0.005, 0.006, 0.006 for those writes. For index
+   `i = 0, ..., recovery_steps - 1` use `lr_factor + (1 - lr_factor) * i / recovery_steps`.
+   A new fault restarts recovery. The original rates are restored before the next outer scheduler
+   call. Run the scheduler **outside** `optimizer.step()` so it reads the scheduled LR.
+4. If enabled, `rollback=True` checks weights and optimizer state after each update. A failed
+   check restores both from memory and clears gradients. This adds a full copy plus finite checks
+   per attempted write. Snapshots exclude module buffers, parameter group configuration, callback
+   side effects, scheduler state, data, RNG and training checkpoints. Use a known-good native
+   checkpoint if the state is already corrupt.
+
+For a custom recovery budget pass `policy=wetrain.InterventionPolicy.learning_rate(min_lr=1e-6, max_calls=8)`.
+See [TrainingGuard options](API_REFERENCE.md#trainingguard)
+for denial behavior. The guard runs independently of trainer logging intervals. `attach` still observes
+native events and cannot establish whether a guarded update was retained. Use `guard.history` for that.
+
+**Scope.** Use eager single-process full-precision training and one native PyTorch 2.0+ SGD, Adam or
+AdamW optimizer. Lightning requires automatic optimization. Call the current `optimizer.step` directly.
+Cached step methods, custom optimizer wrappers, repeated closures, AMP/GradScaler, compiled steps and
+sharded or distributed training are outside this contract. A scaler may skip a call before the guard
+ever sees it. See [distributed coordination](#distributed-training-ddp-fsdp-nccl) for multi-rank vetoes.
+
 ## Observe native training
 
-If the framework is already installed, run `python -m pip install wetrain==0.1.3`
+If the framework is already installed, run `python -m pip install wetrain==0.1.4`
 in that environment. For a fresh environment choose one extra below. The example
 scripts live in the repository and generate models and data locally.
 
@@ -55,9 +115,9 @@ Pass a fresh `log_path="run.wtflight.jsonl"` to keep observations. To try a
 complete run without changing your own code, use a new filename each time.
 
 ```bash
-git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+git clone --depth 1 --branch v0.1.4 https://github.com/isLinXu/WeTrain.git
 cd WeTrain
-python -m pip install "wetrain[pytorch]==0.1.3"
+python -m pip install "wetrain[pytorch]==0.1.4"
 python examples/quickstart_pytorch.py --log-path run.wtflight.jsonl
 wetrain-control replay run.wtflight.jsonl --max-grad-norm 6 --html-out report.html
 ```

@@ -1,8 +1,14 @@
 # 集成验证与支持边界
 
-## v0.1.3 只读接入
+## v0.1.4 主动保护
 
-已安装框架时，可直接运行 `python -m pip install wetrain==0.1.3`。从空环境开始可参考[四个框架的安装和训练命令](../README.zh-CN.md#框架接入)。
+[四个真实 CPU 对照示例](../README.zh-CN.md#训练保护对照实验) 使用 Python 3.12 和 PyTorch 2.15.0，覆盖原生 AdamW、Transformers 4.51.3 / 5.25.1 Trainer、TRL 1.21.0 SFTTrainer 及 Lightning 2.6.6 的两种导入路径。`tests/integration/test_protect_*.py` 核对原生参数、动量、保留的更新次数和学习率。Lightning 还检查梯度累积。四组都在第 2 步注入 NaN。四个框架均另外验证了更新后损坏 AdamW 动量时的快照恢复。
+
+`wetrain.protect` 面向单进程、全精度、即时执行的原生 SGD、Adam、AdamW。Lightning 仅支持单优化器自动优化。多进程、混合精度、编译后的训练步及自定义优化器不在这组验证范围。跳步不会回退框架计数或调度器。详见[接入限制](integration-guide.md#protect-native-training)。
+
+## 只读接入
+
+已安装框架时，可直接运行 `python -m pip install wetrain==0.1.4`。从空环境开始可参考[四个框架的安装和训练命令](../README.zh-CN.md#框架接入)。
 
 [`wetrain.attach` 快速入门](integration-guide.md#observe-native-training) 的单进程 CPU 测试在 Python 3.12、PyTorch 2.15.0 上运行，覆盖 Transformers 4.51.3 / 5.25.1、TRL 1.20.0 / 1.21.0 的 SFTTrainer、Lightning 2.6.6 的两种导入路径。各版本分别验证。示例不下载模型，训练数据在本地生成。
 
