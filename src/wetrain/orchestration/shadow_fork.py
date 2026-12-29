@@ -295,7 +295,7 @@ class ShadowForkOrchestrator:
                 else:
                     raw = await coro
                 return self._evaluate_outcome(spec, raw, perf_counter() - t0)
-            except TimeoutError:
+            except asyncio.TimeoutError:
                 return ShadowBranchResult(
                     name=spec.name,
                     config=dict(spec.config),

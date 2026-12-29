@@ -88,7 +88,7 @@ async def execute_python_async(
                 returncode=proc.returncode,
                 latency_seconds=elapsed,
             )
-        except TimeoutError:
+        except asyncio.TimeoutError:
             try:
                 proc.kill()
                 await proc.wait()
