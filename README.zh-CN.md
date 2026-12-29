@@ -5,11 +5,22 @@
 
 [English](README.md) · [在线演示](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [PyTorch](#pytorch) · [策略回放](#在历史数据上试规则) · [框架接入](#框架接入) · [六个演示](#六个-cpu-演示) · [论文](#论文与实验数据)
 
-**梯度突然飙升，这一步该不该跳过？先用历史数据试规则，再把它接到训练循环里。**
+**想知道一次训练里哪些更新值得检查？** WeTrain 可以记录现有训练的指标，用同一份日志试不同的规则，再由你的训练循环决定是否跳过异常更新。
 
-WeTrain 让你在 `backward()` 和 `optimizer.step()` 之间做一次判断。你的训练循环可以跳过异常更新、让各卡执行同一个决定，并记录原因。优化器和检查点仍由原框架管理。
+### 两行接入
 
-先在 CPU 上跑一次故障实验，再用干净数据做对照。六个演示只需 Python 3.10+，无需下载模型或安装额外依赖。
+在已有训练环境中运行 `python -m pip install --upgrade wetrain` 安装 [WeTrain v0.1.3](https://pypi.org/project/wetrain/0.1.3/)。创建 PyTorch 优化器后加两行。
+
+```python
+import wetrain
+monitor = wetrain.attach(optimizer)
+```
+
+用 **Hugging Face Trainer、TRL 或 Lightning** 时，把 `optimizer` 换成 `trainer`。照常训练，用 `monitor.summary()` 查看步数和最近的指标，用 `monitor.detach()` 移除监控。默认只读，保留原有学习率、停止条件和检查点设置。[按框架运行真实 CPU 示例](#框架接入)
+
+### 先看一次故障
+
+没有现成的训练任务也能体验。跑两次，比较同一条规则遇到错误标签和正常数据时的表现。六个 CPU 演示只需 Python 3.10+，无需安装训练框架或下载模型。
 
 ```bash
 python -m pip install --upgrade wetrain
@@ -102,6 +113,47 @@ wetrain-control replay replay_updates.csv --max-grad-norm 10 --format json
 
 ## 框架接入
 
+在 `trainer.train()` 或 Lightning 的 `trainer.fit(...)` 前加入这两行。Hugging Face 和 TRL 沿用原有日志频率。想逐步看指标，可在构造训练器时设置 `logging_steps=1`。
+
+```python
+import wetrain
+monitor = wetrain.attach(trainer)
+```
+
+**从零试跑** · 先获取与发布版本对应的示例脚本。
+
+```bash
+git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+```
+
+任选下面一组命令，从 PyPI 安装 WeTrain 和对应框架，再用 CPU 训练模型。数据和初始权重都在本地生成。
+
+- [PyTorch · AdamW](examples/quickstart_pytorch.py) 跑 24 步，回放显示阈值 6 会拦下第 8 步。
+  ```bash
+  python -m pip install "wetrain[pytorch]==0.1.3"
+  python examples/quickstart_pytorch.py
+  ```
+- [Hugging Face · BERT 分类](examples/quickstart_hf.py) 跑 3 步，查看最后记录的损失。
+  ```bash
+  python -m pip install "wetrain[huggingface]==0.1.3"
+  python examples/quickstart_hf.py
+  ```
+- [TRL · SFTTrainer](examples/quickstart_trl.py) 用本地分词器微调小型 GPT-2，更新 2 次。需要 Python 3.11+。
+  ```bash
+  python -m pip install "wetrain[trl]==0.1.3"
+  python examples/quickstart_trl.py
+  ```
+- [Lightning · 梯度累积](examples/quickstart_lightning.py) 每两个批次更新一次，6 个批次对应 3 次更新。
+  ```bash
+  python -m pip install "wetrain[lightning]==0.1.3"
+  python examples/quickstart_lightning.py
+  ```
+
+**从观察到干预** · 给 `attach` 传入 `log_path="run.wtflight.jsonl"` 可[保存日志并离线回放](docs/integration-guide.md#observe-native-training)。观察发生在更新后，不能拦截当前步。要在参数变化前拦截，参见 [PyTorch 更新前检查](#pytorch)。
+
+### 需要控制训练时
+
 | 训练环境 | 接入入口 | 先确认什么 |
 | --- | --- | --- |
 | PyTorch | [更新前检查](#pytorch) | 跳过整个优化器步骤 |
@@ -111,10 +163,10 @@ wetrain-control replay replay_updates.csv --max-grad-norm 10 --format json
 | JAX / Optax | [JIT 示例](examples/optax_wetrain_demo.py) | 保留框架原有的编译步骤 |
 | 自定义训练器 | [Bridge](docs/integration-guide.md#using-the-bridge-api) | 上报指标并响应停止信号 |
 
-按训练栈安装对应框架。可选依赖包括 `wetrain[huggingface]`、`wetrain[lightning]`、`wetrain[keras]` 和 `wetrain[jax]`。[查看实测环境与兼容性边界](docs/integration-support-matrix.md)。
+其他框架可按需安装 `wetrain[keras]` 或 `wetrain[jax]`。[查看实测环境与兼容性边界](docs/integration-support-matrix.md)。
 
 <details>
-<summary>在已有 Hugging Face Trainer 中接入，关闭学习率写回</summary>
+<summary>用 Bridge 为 Hugging Face Trainer 设置步数预算</summary>
 
 如果已有 `trainer` 且设置了正数 `max_steps`，在 `trainer.train()` 前加入下面的代码。按 epoch 训练时，改用计划的优化器总步数。Bridge 达到步数预算时可请求停止训练。
 
@@ -314,7 +366,7 @@ Agent 提议修改，`InterventionPolicy` 限制写入范围，宿主执行支�
 
 | 项目 | 状态 |
 | --- | --- |
-| 版本 | v0.1.2 |
+| 版本 | v0.1.3 |
 | 运行环境 | Python >= 3.10 |
 | License | MIT |
 | 测试 | [持续集成](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |

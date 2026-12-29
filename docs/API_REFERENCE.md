@@ -1,6 +1,6 @@
 # WeTrain API Reference
 
-> Version: 0.1.2
+> Version: 0.1.3
 > This document covers the core public API of WeTrain — the Agent-native Training OS.
 
 ---
@@ -18,6 +18,31 @@ surface. Direct imports of reachable flat shims still work, but emit a
 package is also a deprecated compatibility layer. The stability tiers, freeze
 rules, and deprecation sequence are defined in
 [public-api-surface.md](public-api-surface.md).
+
+### `attach(target, *, log_path=None) -> TrainingMonitor`
+
+Added in v0.1.3 as `wetrain.attach`. Pass a PyTorch
+optimizer with step post-hooks, a Transformers Trainer, a TRL SFTTrainer or
+a Lightning Trainer. The observer does not set a step limit, modify learning
+rates, request a stop or change checkpoint policy. No file is written by
+default. See [native training examples](integration-guide.md#observe-native-training).
+
+| Member | Meaning |
+| --- | --- |
+| `framework` | `pytorch`, `huggingface`, `trl` or `lightning` |
+| `steps` | Number of optimizer step calls since attachment for raw PyTorch, or the trainer's current global step |
+| `observations`, `last_logged_step` | Training observations captured and their latest step (`None` before the first sample) |
+| `last_metrics` | Copy of the latest scalar metrics, with the first parameter group's LR when the trainer omits it |
+| `non_finite_steps` | Count of observations with any non-finite scalar |
+| `recording_error` | `None` on success. An I/O failure after training starts issues a warning and disables file recording while in-memory observation continues |
+| `summary()` | Dictionary containing the fields above |
+| `detach()` | Idempotent removal of this hook or callback. A `with` block detaches on exit |
+
+Use a fresh JSONL path for each run. Attaching twice to the same object
+with the same options returns the existing monitor. Detach before changing
+paths or starting a separate run. Existing nonempty files and conflicting
+active paths in the same process raise `FileExistsError`. Use an independent
+file for each process. Unsupported targets raise `TypeError`.
 
 ### Tracking helpers
 

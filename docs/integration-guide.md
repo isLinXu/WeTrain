@@ -6,6 +6,7 @@ This guide explains how to integrate WeTrain with external training frameworks (
 
 ## Table of Contents
 
+- [Observe native training](#observe-native-training)
 - [Replay a training log before connecting a trainer](#offline-replay)
 
 1. [Integration Overview](#integration-overview)
@@ -17,6 +18,66 @@ This guide explains how to integrate WeTrain with external training frameworks (
 7. [Framework-Specific Recipes](#framework-specific-recipes)
 
 ---
+
+## Observe native training
+
+If the framework is already installed, run `python -m pip install wetrain==0.1.3`
+in that environment. For a fresh environment choose one extra below. The example
+scripts live in the repository and generate models and data locally.
+
+| Existing object | PyPI extra | CPU quickstart | Observation |
+| --- | --- | --- | --- |
+| PyTorch optimizer | `wetrain[pytorch]` | [AdamW](../examples/quickstart_pytorch.py) | 24 step calls, including a gradient spike at step 8 |
+| Hugging Face Trainer | `wetrain[huggingface]` | [BERT](../examples/quickstart_hf.py) | 3 updates with logged loss |
+| TRL SFTTrainer | `wetrain[trl]` (Python 3.11+) | [GPT-2](../examples/quickstart_trl.py) | 2 supervised fine-tuning updates |
+| Lightning Trainer | `wetrain[lightning]` | [SGD](../examples/quickstart_lightning.py) | 6 batches, 3 updates with accumulation |
+
+Attach once per run after constructing the optimizer or trainer. For a
+Hugging Face or TRL trainer, the context manager removes the callback on
+normal return and on exceptions. The summary stays available after exit.
+
+```python
+import wetrain
+
+with wetrain.attach(trainer) as monitor:
+    trainer.train()
+print(monitor.summary())
+```
+
+Use `trainer.fit(model, ...)` inside the same block for Lightning. For a
+PyTorch loop pass the optimizer and leave the existing loop inside the block.
+You can also add `monitor = wetrain.attach(optimizer)` before a loop and
+call `monitor.detach()` when finished.
+
+### Record and inspect one run
+
+Pass a fresh `log_path="run.wtflight.jsonl"` to keep observations. To try a
+complete run without changing your own code, use a new filename each time.
+
+```bash
+git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+python -m pip install "wetrain[pytorch]==0.1.3"
+python examples/quickstart_pytorch.py --log-path run.wtflight.jsonl
+wetrain-control replay run.wtflight.jsonl --max-grad-norm 6 --html-out report.html
+```
+
+All 24 AdamW calls ran. The report flags step 8 as the single decision a
+limit of 6 would change. Replay uses the original gradients. To measure the
+effect of rejecting that update, rerun training with a
+[pre-update gate](../README.md#pytorch) and compare end metrics.
+
+### What the monitor can see
+
+- **PyTorch** samples the remaining gradients at the end of each optimizer step call. A clipped gradient gives a post-clipping norm. The optimizer has no general way to expose loss. Norm reduction and scalar reads can synchronize accelerators.
+- **Trainer and SFTTrainer** report native `global_step` and sample training logs. With `logging_steps=2` and three updates, the last reported loss can be from step 2. Set `logging_steps=1` for per-step training logs. Evaluation and final runtime summaries are excluded.
+- **Lightning** samples when `global_step` changes at batch end. In automatic optimization, a scalar logged as `loss` takes precedence over the batch output, which may be scaled for accumulation. Both Lightning Python namespaces are supported.
+- **Replay** requires a recorded metric for the proposed rule. A missing gradient norm cannot be reconstructed from loss. Each observation is tagged `post_step` and treated as committed for comparison. A hook cannot establish that every parameter changed or undo an update.
+
+The examples cover single-process CPU training. Use one file per run and
+one writer per file. For coordinated decisions across ranks see
+[distributed training](#distributed-training-ddp-fsdp-nccl). Use the
+[Bridge API](#using-the-bridge-api) for agent policies and governed writes.
 
 ## Offline replay
 

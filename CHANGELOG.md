@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Observe a PyTorch optimizer, Hugging Face Trainer, TRL SFTTrainer or Lightning Trainer with `wetrain.attach`. Inspect native progress, log timing and non-finite values without enabling interventions.
+- Record optional JSONL traces for offline replay. Detect conflicting paths and report I/O failures separately from training failures.
+- Add PyTorch and TRL extras, four offline CPU training examples, native parity tests and a bilingual framework selector.
+
 ## 0.1.2
 
 - Replay gradient-norm and KL limits on CSV logs with `wetrain-control replay`. Compare decisions in an HTML report or export a JSON summary. The CLI reports missing files, empty logs and absent metrics.

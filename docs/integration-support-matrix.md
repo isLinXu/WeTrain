@@ -1,5 +1,13 @@
 # 集成验证与支持边界
 
+## v0.1.3 只读接入
+
+已安装框架时，可直接运行 `python -m pip install wetrain==0.1.3`。从空环境开始可参考[四个框架的安装和训练命令](../README.zh-CN.md#框架接入)。
+
+[`wetrain.attach` 快速入门](integration-guide.md#observe-native-training) 的单进程 CPU 测试在 Python 3.12、PyTorch 2.15.0 上运行，覆盖 Transformers 4.51.3 / 5.25.1、TRL 1.20.0 / 1.21.0 的 SFTTrainer、Lightning 2.6.6 的两种导入路径。各版本分别验证。示例不下载模型，训练数据在本地生成。
+
+`tests/integration/test_quickstart_*.py` 用同一初始化的原生训练作对照，检查权重、步数、日志与回调卸载。CI 中 PyTorch 走基础矩阵，Lightning 走 `lightning-cpu`，Hugging Face 和 TRL 走 `huggingface-cpu` 与 `trainer-quickstarts`。这些用例只验证观测路径，分布式同步和写回需要分别验证。
+
 本文记录各集成在仓库 CI 中的验证方式，并区分真实框架训练、条件式探测和模拟示例。它描述的是**当前验证证据**，不构成任意框架版本或工作负载的兼容性保证。
 
 ## 证据等级

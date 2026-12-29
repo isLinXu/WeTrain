@@ -5,11 +5,22 @@
 
 [中文](README.zh-CN.md) · [Interactive demos](https://islinxu.github.io/WeTrain/#demos) · [PyTorch](#pytorch) · [Replay](#test-a-policy-on-past-runs) · [Frameworks](#frameworks) · [Six demos](#six-cpu-demos) · [Paper](#paper-and-experiment-data)
 
-**A gradient spikes. Should you skip the update? Test the rule on a past run, then use it in your training loop.**
+**Which updates in your training run deserve a closer look?** Record metrics from your existing trainer, try different rules on the same log, then decide which updates your loop should skip.
 
-WeTrain adds a decision point between `backward()` and `optimizer.step()`. Your loop can skip a suspect update, coordinate that decision across workers and record why. Your trainer keeps its optimizer and checkpoints.
+### Connect in two lines
 
-Try a bad batch and a clean control on CPU. All six demos run on Python 3.10+ with no model downloads or extra dependencies.
+Install [WeTrain v0.1.3](https://pypi.org/project/wetrain/0.1.3/) in your training environment with `python -m pip install --upgrade wetrain`. After creating your PyTorch optimizer, add two lines.
+
+```python
+import wetrain
+monitor = wetrain.attach(optimizer)
+```
+
+Using **Hugging Face Trainer, TRL or Lightning**? Pass `trainer` in place of `optimizer`. Train as usual, inspect `monitor.summary()`, then call `monitor.detach()`. Observation leaves your learning rate, stopping rules and checkpoints alone. [Run a real CPU example for your framework](#frameworks).
+
+### See a failure first
+
+No training job handy? Compare a bad batch with a clean one. All six CPU demos run on Python 3.10+ without a training framework or model downloads.
 
 ```bash
 python -m pip install --upgrade wetrain
@@ -102,6 +113,47 @@ Use your own `step,grad_norm,committed` columns. Without `committed`, the baseli
 
 ## Frameworks
 
+Before `trainer.train()` or Lightning’s `trainer.fit(...)`, add these lines. Hugging Face and TRL keep their logging schedule. Set `logging_steps=1` when building the trainer for per-step logs.
+
+```python
+import wetrain
+monitor = wetrain.attach(trainer)
+```
+
+**Starting from scratch?** Get the example scripts from the matching release.
+
+```bash
+git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+```
+
+Pick one pair of commands below. Each installs WeTrain and the framework from PyPI, then trains on CPU with locally generated data and weights.
+
+- [PyTorch · AdamW](examples/quickstart_pytorch.py) runs 24 updates. Replay shows a norm limit of 6 would skip step 8.
+  ```bash
+  python -m pip install "wetrain[pytorch]==0.1.3"
+  python examples/quickstart_pytorch.py
+  ```
+- [Hugging Face · BERT classification](examples/quickstart_hf.py) runs three updates and reports the last logged loss.
+  ```bash
+  python -m pip install "wetrain[huggingface]==0.1.3"
+  python examples/quickstart_hf.py
+  ```
+- [TRL · SFTTrainer](examples/quickstart_trl.py) fine-tunes a tiny GPT-2 for two updates using a local tokenizer. Requires Python 3.11+.
+  ```bash
+  python -m pip install "wetrain[trl]==0.1.3"
+  python examples/quickstart_trl.py
+  ```
+- [Lightning · gradient accumulation](examples/quickstart_lightning.py) turns six batches into three optimizer updates.
+  ```bash
+  python -m pip install "wetrain[lightning]==0.1.3"
+  python examples/quickstart_lightning.py
+  ```
+
+**From observation to control** · Pass `log_path="run.wtflight.jsonl"` to `attach` to [record and replay a run](docs/integration-guide.md#observe-native-training). Observation happens after the update. To block a step before it changes parameters, use the [PyTorch gate](#pytorch).
+
+### When you need training control
+
 | Your stack | First integration | What to verify |
 | --- | --- | --- |
 | PyTorch | [Gate before the optimizer](#pytorch) | Your loop skips the whole update |
@@ -111,10 +163,10 @@ Use your own `step,grad_norm,committed` columns. Without `committed`, the baseli
 | JAX / Optax | [JIT example](examples/optax_wetrain_demo.py) | Keep the compiled step in your framework |
 | Custom trainer | [Bridge](docs/integration-guide.md#using-the-bridge-api) | Report metrics and honor stop signals |
 
-Install your framework separately. Optional extras include `wetrain[huggingface]`, `wetrain[lightning]`, `wetrain[keras]` and `wetrain[jax]`. [Check tested configurations and limits](docs/integration-support-matrix.md).
+For other stacks, see the `wetrain[keras]` and `wetrain[jax]` extras. [Check tested configurations and limits](docs/integration-support-matrix.md).
 
 <details>
-<summary>Connect an existing Hugging Face Trainer without LR writes</summary>
+<summary>Set a step budget for Hugging Face Trainer with the Bridge API</summary>
 
 For a configured `trainer` with a positive `max_steps`, add this before `trainer.train()`. For epoch-based training use the planned total number of optimizer steps. The bridge can request a stop when its step budget is reached.
 
@@ -314,7 +366,7 @@ Agents propose changes. An explicit `InterventionPolicy` limits writes, and the 
 
 | Item | Status |
 | --- | --- |
-| Version | v0.1.2 |
+| Version | v0.1.3 |
 | Runtime | Python >= 3.10 |
 | License | MIT |
 | Tests | [Continuous integration](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |

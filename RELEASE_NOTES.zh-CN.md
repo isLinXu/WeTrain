@@ -1,25 +1,26 @@
-# WeTrain v0.1.2 发布说明
+# WeTrain v0.1.3
 
-[English](https://github.com/isLinXu/WeTrain/blob/v0.1.2/RELEASE_NOTES.md) · [PyPI](https://pypi.org/project/wetrain/0.1.2/) · [论文](https://arxiv.org/abs/2612.45090)
+[English](https://github.com/isLinXu/WeTrain/blob/v0.1.3/RELEASE_NOTES.md) · [接入指南](https://github.com/isLinXu/WeTrain/blob/v0.1.3/docs/integration-guide.md#observe-native-training) · [PyPI](https://pypi.org/project/wetrain/0.1.3/) · [上一版](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.2)
 
-**收紧阈值后，会额外跳过哪些更新？** 从训练框架导出 CSV，在 CPU 上回放，再打开本地 HTML 报告逐步查看判断差异。无需下载模型或使用 GPU。
+在已有训练环境中运行 `python -m pip install wetrain==0.1.3`。创建 PyTorch 优化器后加两行，就能在原有训练循环中记录指标。
 
-## 快速体验
-
-[下载 CSV 样例](https://islinxu.github.io/WeTrain/replay_updates.csv)，在文件所在目录使用 Python 3.10 或更高版本运行以下命令。
-
-```bash
-python -m pip install --upgrade wetrain==0.1.2
-python -m wetrain demo safety
-wetrain-control replay replay_updates.csv --max-grad-norm 6 --html-out report.html
+```python
+import wetrain
+monitor = wetrain.attach(optimizer)
 ```
 
-打开 `report.html`，原策略仅跳过第 5 步。把梯度范数上限设为 6 后，第 3 步也会被跳过。回放使用固定的历史观测值，模型质量变化仍需通过重训验证。
+使用 Hugging Face Trainer、TRL SFTTrainer 或 Lightning 时传入 `trainer`。照常训练，用 `monitor.summary()` 查看训练步数、最近一次记录指标的步数和具体数值，用 `monitor.detach()` 移除监控。学习率、检查点和停止条件仍由训练框架管理。
 
-## 其他改进
+## 从训练到回放
 
-- 更新前检查、跨进程同步和训练记录现在都能识别 PyTorch 与 NumPy 标量中的 NaN 和无穷值。
-- 修复 Hugging Face Trainer 原生事件回调，允许直接绑定原生优化器，无需在 WeTrain 图中重复配置优化器节点。
-- 命令行新增首次运行示例和服务依赖安装提示，工作负载工厂参数支持带 Windows 盘符的路径。
+```bash
+git clone --depth 1 --branch v0.1.3 https://github.com/isLinXu/WeTrain.git
+cd WeTrain
+python -m pip install "wetrain[pytorch]==0.1.3"
+python examples/quickstart_pytorch.py --log-path run.wtflight.jsonl
+wetrain-control replay run.wtflight.jsonl --max-grad-norm 6 --html-out report.html
+```
 
-[CSV 列名与 KL 回放](https://github.com/isLinXu/WeTrain/blob/v0.1.2/docs/integration-guide.md#offline-replay) · [与 v0.1.1 的完整差异](https://github.com/isLinXu/WeTrain/compare/v0.1.1...v0.1.2)
+AdamW 实际执行了全部 24 步。打开报告可以看到，梯度范数阈值设为 6 时，规则会跳过第 8 步。每次运行请使用新日志路径。要在训练中拦截更新，需在优化器执行前检查。
+
+[四个 CPU 示例](https://github.com/isLinXu/WeTrain/blob/v0.1.3/README.zh-CN.md#框架接入) 在本地生成数据和初始权重。自动化测试对照接入前后的训练结果，覆盖 Trainer 稀疏日志和 Lightning 梯度累积。基础安装仍不依赖训练框架。
