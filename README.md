@@ -1,6 +1,6 @@
 # WeTrain
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain.svg)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
 [English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md)
 
