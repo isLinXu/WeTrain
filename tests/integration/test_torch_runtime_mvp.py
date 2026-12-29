@@ -46,6 +46,7 @@ from wetrain import (
     HumanSupervisor,
     InjectLoRAAgent,
     InterventionPolicy,
+    InterventionRule,
     LLMAdvisorAgent,
     LoRALinear,
     MemoryAgent,
@@ -167,6 +168,10 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.05, max_steps=20)
+            .interventions(InterventionPolicy({
+                "freeze_modules": InterventionRule(max_calls=1),
+                "unfreeze_modules": InterventionRule(max_calls=1),
+            }))
             .agent(FreezeModuleAgent(module_names=["0"], loss_threshold=0.1))
             .agent(UnfreezeModuleAgent(module_names=["0"], loss_threshold=0.08))
             .agent(MemoryAgent())
@@ -197,6 +202,10 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.05, max_steps=24)
+            .interventions(InterventionPolicy({
+                "inject_adapters": InterventionRule(max_calls=1),
+                "remove_adapters": InterventionRule(max_calls=1),
+            }))
             .agent(InjectLoRAAgent(module_names=["2"], loss_threshold=0.15, rank=2, alpha=1.0))
             .agent(RemoveLoRAAgent(module_names=["2"], loss_threshold=0.08))
             .agent(MemoryAgent())
@@ -241,6 +250,9 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.02, max_steps=12)
+            .interventions(InterventionPolicy({
+                "set_data_curriculum": InterventionRule(max_calls=1),
+            }))
             .agent(CurriculumAgent(trigger_loss=0.05, difficulty_scale=0.5))
             .run()
         )
@@ -267,6 +279,9 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.02, max_steps=12)
+            .interventions(InterventionPolicy({
+                "set_hard_sample_weight": InterventionRule(max_calls=1),
+            }))
             .agent(HardSampleMiningAgent(trigger_loss=0.05, hard_sample_weight=2.5))
             .run()
         )
@@ -377,6 +392,9 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.02, max_steps=3)
+            .interventions(InterventionPolicy({
+                "set_scheduler_gamma": InterventionRule(max_calls=1),
+            }))
             .agent(SchedulerGammaAgent(trigger_loss=0.01, gamma=0.25))
             .run()
         )
@@ -458,6 +476,10 @@ class TestTorchRuntimeFlow(unittest.TestCase):
                 loss_fn=nn.MSELoss(),
             )
             .goal(primary_metric="loss", direction="min", target=0.02, max_steps=6)
+            .interventions(InterventionPolicy({
+                "switch_optimizer": InterventionRule(max_calls=1),
+                "adjust_learning_rate": InterventionRule(max_calls=1),
+            }))
             .agent(SwitchOptimizerAgent("adamw", trigger_loss=0.05, learning_rate=0.02, weight_decay=0.01))
             .run()
         )

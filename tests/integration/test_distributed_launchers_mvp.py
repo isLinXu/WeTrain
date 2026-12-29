@@ -359,6 +359,7 @@ def _decision_broadcast_worker(rank, world_size, init_method, queue):
                 ),
             )
             .goal(primary_metric="loss", direction="min", target=0.0, max_steps=3)
+            .interventions(InterventionPolicy.learning_rate(max_calls=1))
             .agent(RankDivergentLRAgent())
         )
         result = exp.run()
