@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="WeTrain helps training agents veto bad updates, coordinate workers and replay decisions. Explore six offline Python demos.">
-<title>WeTrain · Training control for AI agents</title>
+<meta name="description" content="A training harness and runtime for testing rules, coordinating updates and replaying decisions. Explore six offline Python demos.">
+<title>WeTrain · Training Harness &amp; Runtime</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
@@ -14,7 +14,7 @@
 <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">WeTrain</a>
 <a href="#demos" data-cn="演示">Demos</a>
 <a href="#architecture" data-cn="架构">Architecture</a>
-<a class="wide" href="report.pdf" data-cn="论文 ↗">Paper ↗</a>
+<a class="wide" href="https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf" data-cn="论文 ↗">Paper ↗</a>
 <a class="wide" href="https://github.com/isLinXu/WeTrain" >GitHub ↗</a>
 <a id="language" href="?lang=zh" lang="zh-CN">中文</a>
 </nav></header>
@@ -22,9 +22,9 @@
 <section class="hero">
 <div class="intro">
 <a class="release" href="https://pypi.org/project/wetrain/0.1.1/"><span></span> wetrain 0.1.1 · PyPI ↗</a>
-<h1 data-cn="在更新之前，">Catch bad updates</h1>
-<strong class="accent" data-cn="拦下异常梯度。">before they land.</strong>
-<p data-cn="WeTrain 让训练进程共同决定是否跳过异常更新，限制 Agent 的操作范围，并记录每次干预。训练循环、优化器和检查点仍由原框架管理。">Coordinate a veto across workers, limit what agents can change, and replay decisions. Your framework keeps the training loop, optimizer and checkpoints.</p>
+<h1>Training Harness</h1>
+<strong class="accent">&amp; Runtime</strong>
+<p data-cn="在同一段训练记录上试两套规则，看看哪一套更早发现异常。接入现有训练循环后，让各进程共同跳过坏更新，并记录每次决策。">Test two rules on the same training history. See which catches a fault first. Then use your existing trainer to skip bad updates across workers and record each decision.</p>
 <div class="command"><code>pip install wetrain</code><button data-cn="复制">Copy</button></div>
 <div class="links"><a class="primary" href="#demos" data-cn="体验六个演示 ↓">Explore six demos ↓</a><a href="https://github.com/isLinXu/WeTrain" data-cn="查看源码 ↗">View on GitHub ↗</a></div>
 </div>
@@ -32,6 +32,20 @@
 <picture><source id="mobile" media="(max-width: 600px)" srcset="assets/impact.mobile.svg"><img id="impact" src="assets/impact.svg" alt="After step 8 the guarded weight approaches 2. Validation MSE falls from 2.957743 to 0.005607." width="1060" height="448"></picture>
 <figcaption data-cn="上方是第 8 步注入错误标签的合成回归实验。下方三项来自独立的 CPU 演示。箭头从基线指向启用保护后的结果。">A mislabeled sample enters the synthetic regression at step 8. The three metrics below the plot compare baseline and guarded runs in separate CPU demos.</figcaption>
 </figure>
+</section>
+<section class="audiences">
+<div>
+<small data-cn="开发者 · Runtime" >Developers · Runtime</small>
+<h2 data-cn="一次异常，所有进程一起跳过">One fault, one shared decision</h2>
+<p data-cn="一个进程发现 NaN 时，在优化器更新前同步否决，避免其他进程多走一步。训练框架继续管理优化器和检查点。">If one worker sees a NaN, share a veto before the optimizer step so the other workers stay in sync. Your trainer keeps the optimizer and checkpoints.</p>
+<a href="#demos" data-demo="distributed" data-cn="查看进程协同演示 ↓">Compare worker decisions ↓</a>
+</div>
+<div>
+<small data-cn="研究者 · Harness">Researchers · Harness</small>
+<h2 data-cn="先回放规则，再决定是否重跑">Compare rules before retraining</h2>
+<p data-cn="用同一份记录回放两种阈值，看看首次否决从第 5 步提前到第 3 步。先筛选值得重跑的方案，再用新实验验证精度。">Replay two thresholds on the same observations. See the first veto move from step 5 to step 3. Pick which rules merit a fresh run to measure accuracy.</p>
+<a href="#demos" data-demo="replay" data-cn="查看策略回放演示 ↓">Compare thresholds ↓</a>
+</div>
 </section>
 <section id="demos">
 <small>01 / <span data-cn="本地实验">Local experiments</span></small>
@@ -53,7 +67,7 @@
 <p data-cn="适配器向控制平面提供可观测状态。Agent 提出动作，策略检查权限，宿主执行获准的操作。更新前否决需要宿主提供相应钩子并遵守决策。">Adapters expose host state. Agents propose actions, policies check permissions, and the host executes approved changes. A veto requires a pre-update hook and a host that honors the decision.</p>
 <a href="assets/architecture.png"><img id="architecture-image" loading="lazy" src="assets/architecture.png" alt="Figure 1. Host engines, bridge, universal control kernel and optional RLVR plugins."></a>
 <figcaption data-cn="论文图 1 · 点击放大。19 个适配目标中有 12 个采用代理负载验证，实际能力取决于宿主框架。">Figure 1 from the report · Click to enlarge. Twelve of the 19 targets use proxy workloads. Capabilities depend on the host.</figcaption>
-<div class="links"><a class="primary" href="report.pdf" data-cn="阅读技术报告 ↗">Read the paper ↗</a><a href="https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md" data-cn="接入指南 ↗">Integration guide ↗</a></div>
+<div class="links"><a class="primary" href="https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf" data-cn="阅读技术报告 ↗">Read the paper ↗</a><a href="https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md" data-cn="接入指南 ↗">Integration guide ↗</a></div>
 </section>
 </main>
 <footer><b>WeTrain</b><a href="https://github.com/isLinXu/WeTrain/blob/main/LICENSE">MIT</a><a href="https://pypi.org/project/wetrain/">PyPI</a><a href="https://github.com/isLinXu/WeTrain/releases/tag/v0.1.1" data-cn="发布说明">Release notes</a></footer>

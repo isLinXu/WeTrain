@@ -1,7 +1,7 @@
 # TRL GRPO Multi-GPU NCCL Pre-Commit & Outer-Loop LLM Agent Evaluation (2026-12-26)
 
 Hardware: **2 × NVIDIA A800-SXM4-80GB** (NV8), PyTorch `2.12.0+cu130`, TRL `1.9.0`, Transformers `5.24.1`, Accelerate `1.16.0`.
-[Published numeric records](../../arxiv_repro/archive/observations.json) cover 16 completed TRL attempts plus the base evaluation and 72 SFT runs. See the [reproduction guide](../../arxiv_repro/README.md) for the current launchers.
+[Published numeric records](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/archive/observations.json) cover 16 completed TRL attempts plus the base evaluation and 72 SFT runs. See the [reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) for the archived launchers.
 
 ---
 

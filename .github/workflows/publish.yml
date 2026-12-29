@@ -20,7 +20,7 @@ jobs:
           gh release download v0.1.1 --repo isLinXu/WeTrain --dir dist \
             --pattern wetrain-0.1.1-py3-none-any.whl --pattern wetrain-0.1.1.tar.gz
           sha256sum --check <<'HASHES'
-          76cfce75245a39340d33b91662437f667e7bb82a478fa39d06d5019ec15cf2b3  dist/wetrain-0.1.1-py3-none-any.whl
-          2e8a7be1f8ba27df074cbc2c9957e6080827e04ba7d91e7615d2e63bcadf7015  dist/wetrain-0.1.1.tar.gz
+          26cbb38b41d00b5e9bdbeaf778ef8872f820cd19905f0ab2a08497b5fefef5b3  dist/wetrain-0.1.1-py3-none-any.whl
+          349bd53fc068e107271847f5d0021f6a797a5f0229986f831f62b72eb9f91419  dist/wetrain-0.1.1.tar.gz
           HASHES
       - uses: pypa/gh-action-pypi-publish@release/v1

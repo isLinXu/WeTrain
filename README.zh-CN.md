@@ -1,10 +1,15 @@
-# WeTrain
+# WeTrain · Training Harness & Runtime
 
 [![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [报告](arxiv_repro/paper/main.pdf) · [接入](docs/integration-guide.md) · [**交互演示 ↗**](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [架构](#架构)
+[English](README.md) · [中文](README.zh-CN.md) · [报告](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [接入](docs/integration-guide.md) · [**交互演示 ↗**](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [架构](#架构)
 
-**在优化器更新前拦住异常梯度。** WeTrain 让各进程一致跳过异常更新，限制 Agent 的写入范围，并记录决策供回放。训练循环、优化器和检查点仍由原框架管理。
+**WeTrain 是一套训练实验工具与运行时（Training Harness & Runtime）。** 保留你现有的训练框架、优化器和检查点。训练前先模拟故障，训练中按规则拦截异常，结束后可以回看每一步为什么被放行或跳过。
+
+- **开发者** · 只有一张卡出现 NaN，其他卡还在更新怎么办？让所有进程一起跳过这一步，避免模型副本越跑越不一致。遇到损坏的检查点，可以从上一个验证通过的位置恢复，少跑已经做过的计算。
+- **研究者** · 如果把阈值调低，能提前几步发现问题？用同一段训练记录回放两套规则，先筛选值得花 GPU 时间重跑的方案。回放能比较决策，最终精度仍需重新训练验证。
+
+**Harness** 用来注入故障、设置基线、做对照实验。**Runtime** 在训练框架提供的控制点检查操作是否被允许，再由框架执行。
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/impact.mobile.zh-CN.svg">
@@ -81,7 +86,7 @@ python -m wetrain demo safety
 
 ### distributed
 
-**一个进程发现 NaN，其他进程也该跳步吗？** 内存中模拟两个进程，第 3 步只有 R1 报告异常。各自判断会让 R0 多更新一次，权重相差 0.099501。共享决策让双方都跳过这一步，**最终差值为零**。真实双进程 Gloo 测试见[复现指南](arxiv_repro/README.zh-CN.md)。
+**一个进程发现 NaN，其他进程也该跳步吗？** 内存中模拟两个进程，第 3 步只有 R1 报告异常。各自判断会让 R0 多更新一次，权重相差 0.099501。共享决策让双方都跳过这一步，**最终差值为零**。真实双进程 Gloo 测试见[复现指南](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.zh-CN.md)。
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/distributed.mobile.zh-CN.svg">
@@ -196,7 +201,7 @@ python scripts/record_demo_gifs.py
 
 [![论文图 1 · 宿主框架通过适配器连接 WeTrain 控制内核](docs/assets/architecture.png)](docs/assets/architecture.png)
 
-19 个适配目标中，12 个使用代理负载验证。更新前否决需要宿主提供相应钩子并执行决策。 [查看原始矢量图 ↗](arxiv_repro/paper/figures/fig1/1/picture.pdf)
+19 个适配目标中，12 个使用代理负载验证。更新前否决需要宿主提供相应钩子并执行决策。 [查看原始矢量图 ↗](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/paper/figures/fig1/1/picture.pdf)
 
 <details>
 <summary>查看组件关系</summary>
@@ -216,7 +221,7 @@ Agent 不会拿到完整 `Runtime`。决策阶段读取隔离状态快照，执�
 
 ## 接入自己的训练循环
 
-WeTrain 是面向 Agent 的训练控制平面。使用 [Bridge](docs/integration-guide.md) 接入时，训练框架继续管理训练循环、优化器和检查点。
+使用 [Bridge](docs/integration-guide.md) 接入时，训练框架继续管理训练循环、优化器和检查点。
 
 先记录正常训练的梯度范数，再根据分布选阈值。下面是单进程 PyTorch 的接入位置，假设每批更新一次。示例阈值仅适用于上面的演示。请先安装 WeTrain 和 PyTorch。
 
@@ -306,7 +311,7 @@ wetrain-control doctor --format markdown
 | 版本 | v0.1.1 |
 | 运行环境 | Python >= 3.10 |
 | License | MIT |
-| 测试 | [复现与验证](arxiv_repro/README.zh-CN.md) |
+| 测试 | [持续集成](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |
 | 当前最适合 | 本地实验、PyTorch/MLX 训练、RLVR/后训练监督、外部框架集成 |
 | 尚未生产就绪 | 多机 NCCL 验证、DeepSpeed Stage 2/3 生产落地 |
 
@@ -314,47 +319,13 @@ wetrain-control doctor --format markdown
 - CI 覆盖与支持边界：[docs/integration-support-matrix.md](docs/integration-support-matrix.md)
 - 公共 API 与兼容 shim 策略：[docs/public-api-surface.md](docs/public-api-surface.md)
 
-## 复现技术报告
+## 论文与实验数据
 
-报告已提交 arXiv，正在审核。复现脚本和实验数据位于源码仓库。
+[论文 PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [实验快照与中文复现指南](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.zh-CN.md) · [双卡实验记录](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
 
-[论文 PDF](arxiv_repro/paper/main.pdf) · [中文复现指南](arxiv_repro/README.zh-CN.md) · [实验数据](arxiv_repro/archive/) · [双卡实验记录](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
+论文实验保存在 v0.1.0 的固定快照中。要核对论文数字，请在独立目录使用该版本。上面的六个 CPU 演示只需安装当前版本。
 
-在仓库根目录运行以下命令。安装后可以离线复算论文数字，无需切换分支、GPU、模型权重或服务账号。建议使用 Python 3.12。
-
-<details>
-<summary>核验归档结果</summary>
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[repro]"
-python arxiv_repro/reproduce.py verify
-```
-
-</details>
-
-`verify` 校验文件摘要，从 44 份评测记录、72 次 SFT 和 16 次已完成的 TRL 运行重建核心结果。另一次未完成的 NaN 实验没有分数。输出位于 `artifacts/report/verify/`。
-
-- **DDP 故障注入** — 最终参数最大差值从 4.61e−5 降到 0。两张 A800 上的单次配对对照。干净 FSDP2 平均准确率下降 2.60 个百分点。
-- **高学习率 SFT** — 严格拒绝 2.67%，渐进恢复 10.83%，规则 13.83%。渐进策略暂时放宽绝对上限，各组权限不同。
-- **4B 课程路由** — 相对 GRPO 平均提高 5.99 个百分点。64 道复用题，3 个种子里有 2 个提升。种子级 p = 0.50。
-
-若要在本机重新执行实验，请安装支持 Gloo 的 PyTorch 并允许本机回环通信。
-
-<details>
-<summary>重新运行 CPU 实验</summary>
-
-```bash
-python -m pip install torch
-python arxiv_repro/reproduce.py cpu
-```
-
-</details>
-
-本机实验包含 19 个适配目标的契约检查、100 个 MCP 案例、ICVL 梯度测试、1,008 次双进程判定和 AdamW 故障注入。契约检查包含模拟客户端，12 个目标采用代理负载。原生训练引擎负责执行否决与恢复。双卡及 PyTRIO 训练需要单独配置，默认仅预览命令。
-
-离线复算与 CPU 实验无需 API 密钥。可选的腾讯云 LKEAP 示例从环境变量 `WETRAIN_LKEAP_API_KEY` 读取密钥，请勿将密钥写入源码。
+双卡故障注入实验中，最大参数差从 4.61×10⁻⁵ 降为零。无故障的 FSDP2 对照实验中，平均准确率低了 2.60 个百分点。进程保持一致和模型精度提升是两个需要分别验证的问题。
 
 ## 安装
 

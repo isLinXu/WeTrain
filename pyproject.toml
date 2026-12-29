@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wetrain"
 version = "0.1.1"
-description = "Agent-native training control plane for managed and framework-owned loops."
+description = "Training harness and runtime for testing safety rules, coordinating updates and replaying decisions."
 readme = "PYPI.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

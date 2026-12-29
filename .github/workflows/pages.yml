@@ -6,7 +6,6 @@ on:
       - 'website/**'
       - 'docs/assets/**'
       - 'scripts/build_pages.sh'
-      - 'arxiv_repro/paper/main.pdf'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +26,10 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/build_pages.sh
+      - name: Keep the original report URL available
+        run: |
+          curl -fsSL --retry 3 https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf -o _site/report.pdf
+          echo "ed9592e3cf73276fd30dbf7081a483377dfa5db14f0d6ca4c78fc38852738032  _site/report.pdf" | sha256sum --check
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

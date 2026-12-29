@@ -35,7 +35,12 @@ jobs:
 
       - name: Recompute report results and verify launch plans and CPU demos
         run: |
-          python -m pytest -q tests/unit/test_report_reproduction.py
+          snapshot=a8c2f21c804eeb872755470bc88d441c1e11a584
+          git fetch --depth=1 origin "$snapshot"
+          mkdir -p "$RUNNER_TEMP/paper"
+          git archive "$snapshot" arxiv_repro | tar -x -C "$RUNNER_TEMP/paper"
+          PYTHONPATH="$RUNNER_TEMP/paper" python -m pytest -q tests/archived_report_checks.py
+          python -m pytest -q tests/unit/test_experiment_queues.py
           python -m pytest -q tests/unit/test_safety_demo.py tests/unit/test_control_demos.py tests/unit/test_demo_charts.py tests/unit/test_demo_recordings.py
 
       - name: Lint control-plane modules (ruff)

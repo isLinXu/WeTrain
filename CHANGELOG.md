@@ -2,6 +2,8 @@
 
 ## 0.1.1
 
+The runtime repository now links to the v0.1.0 paper snapshot. Experiment queues and the PyTRIO example run directly from the current checkout.
+
 - On Python 3.10, a shadow branch that exceeds its asynchronous deadline now reports a timeout separately from other execution errors.
 - Static checking of the TRL callback no longer requires optional Transformers types. At runtime the callback still inherits TrainerCallback when importable and falls back to object otherwise.
 - Test infrastructure only. JAX and Keras jobs install SciPy, the TensorFlow CPU 2.20 job pins NumPy 2.2.6, and runtime fixtures explicitly authorize their mutations. Base dependencies and default intervention permissions are unchanged.

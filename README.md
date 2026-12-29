@@ -1,10 +1,15 @@
-# WeTrain
+# WeTrain · Training Harness & Runtime
 
 [![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
+[English](README.md) · [中文](README.zh-CN.md) · [Report](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
 
-**Catch bad updates before they reach the optimizer.** WeTrain helps workers skip the same update, limits what agents can change and records decisions for replay. Your framework keeps the loop, optimizer and checkpoints.
+**WeTrain is a training harness and runtime for teams that already have a training loop.** Keep your trainer, optimizer and checkpoints. Use WeTrain to test a rule before a run, enforce it during training and inspect each decision afterward.
+
+- **For developers** · One worker sees a NaN. Should every worker skip the update? With a shared veto, replicas stay in sync. If a checkpoint is damaged, you can resume from a verified one and avoid repeating earlier work.
+- **For researchers** · Would a different threshold have caught the problem sooner? Replay two rules on the same recorded steps before spending GPU time on another run. Replay compares decisions. Only a new run can measure the effect on model quality.
+
+The **harness** lets you inject faults and compare against a baseline. The **runtime** checks proposed changes against your policy at each supported hook. Your trainer applies the decision.
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/impact.mobile.svg">
@@ -81,7 +86,7 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
 
 ### distributed
 
-**What if only one worker sees NaN?** Two ranks run in memory. Only R1 reports a fault at step 3. Independent checks let R0 take an extra step, leaving a weight gap of 0.099501. A shared veto keeps the **final gap at zero**. See the [reproduction guide](arxiv_repro/README.md) for real two-process Gloo.
+**What if only one worker sees NaN?** Two ranks run in memory. Only R1 reports a fault at step 3. Independent checks let R0 take an extra step, leaving a weight gap of 0.099501. A shared veto keeps the **final gap at zero**. See the [reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) for real two-process Gloo.
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/distributed.mobile.svg">
@@ -196,7 +201,7 @@ Use `--mode render` to render existing recordings only. Pass `--font /path/to/mo
 
 [![Figure 1. Adapters connect host frameworks to the WeTrain control kernel](docs/assets/architecture.png)](docs/assets/architecture.png)
 
-The report tests 12 of the 19 adapter targets with proxy workloads. A pre-update veto requires a host hook that honors the decision. [Open the original vector figure ↗](arxiv_repro/paper/figures/fig1/1/picture.pdf)
+The report tests 12 of the 19 adapter targets with proxy workloads. A pre-update veto requires a host hook that honors the decision. [Open the original vector figure ↗](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/paper/figures/fig1/1/picture.pdf)
 
 <details>
 <summary>Component overview</summary>
@@ -216,7 +221,7 @@ Agents never receive the full `Runtime`. They propose decisions from isolated st
 
 ## Protect your own training loop
 
-WeTrain is an agent-native training control plane. With the [Bridge](docs/integration-guide.md), your framework keeps its training loop, optimizer and checkpoints.
+With the [Bridge](docs/integration-guide.md), your framework keeps its training loop, optimizer and checkpoints.
 
 Measure gradient norms on healthy batches before choosing a limit. This single-process PyTorch example assumes one update per batch. The limit of 6 is specific to the demo. Run this after installing WeTrain and PyTorch.
 
@@ -306,7 +311,7 @@ wetrain-control doctor --format markdown
 | Version | v0.1.1 |
 | Runtime | Python >= 3.10 |
 | License | MIT |
-| Tests | [Reproduction checks](arxiv_repro/README.md) |
+| Tests | [Continuous integration](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |
 | Best fit today | Local experiments, PyTorch/MLX runs, RLVR/post-training supervision, foreign-trainer integration |
 | Not production-ready yet | Multi-node NCCL validation, DeepSpeed Stage 2/3 in production |
 
@@ -314,47 +319,13 @@ wetrain-control doctor --format markdown
 - CI coverage & boundaries: [docs/integration-support-matrix.md](docs/integration-support-matrix.md)
 - Public API & shim policy: [docs/public-api-surface.md](docs/public-api-surface.md)
 
-## Reproduce the technical report
+## Paper and experiment data
 
-The report is under review at arXiv. Use the repository checkout for scripts and archived data.
+[Report PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [Frozen experiments and reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) · [Two-GPU results](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
 
-[Report PDF](arxiv_repro/paper/main.pdf) · [Reproduction guide](arxiv_repro/README.md) · [Numeric records](arxiv_repro/archive/) · [Two-GPU study](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
+Use the v0.1.0 snapshot in a separate directory to verify the paper's numbers. The six CPU demos above only need the current package.
 
-Run from the repository root with Python 3.12 recommended. After installation, the analysis works offline in one checkout without GPUs, weights or service credentials.
-
-<details>
-<summary>Verify archived results</summary>
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[repro]"
-python arxiv_repro/reproduce.py verify
-```
-
-</details>
-
-`verify` checks file digests and recomputes results from 44 evaluation files, 72 SFT runs and 16 completed TRL runs. One failed NaN attempt has no score. Outputs go to `artifacts/report/verify/`.
-
-- **DDP fault injection** — Maximum final parameter gap fell from 4.61e−5 to zero. One paired comparison on two A800s. Clean FSDP2 mean accuracy fell 2.60 pp.
-- **High initial LR in SFT** — Strict 2.67%, gradual recovery 10.83%, plateau rule 13.83%. Gradual recovery temporarily relaxed the ceiling. Permissions differed.
-- **4B curriculum** — +5.99 pp over GRPO on average. 64 reused items. Two of three seeds improved. Seed-level p = 0.50.
-
-To run new local experiments, install a Gloo-enabled PyTorch build and allow loopback sockets.
-
-<details>
-<summary>Run fresh CPU experiments</summary>
-
-```bash
-python -m pip install torch
-python arxiv_repro/reproduce.py cpu
-```
-
-</details>
-
-The local run covers 19 adapter contracts, 100 MCP cases, ICVL autograd, 1,008 two-process decisions and AdamW fault injection. Contract checks include simulated clients. Twelve targets use proxy workloads. The host must honor vetoes and restores. Two-GPU and PyTRIO launchers require separate setup and default to preview mode.
-
-Offline verification and the CPU experiments require no API keys. The optional Tencent LKEAP examples read `WETRAIN_LKEAP_API_KEY` from the environment. Keep credentials out of source files.
+In a two-GPU fault injection experiment the maximum parameter gap fell from 4.61×10⁻⁵ to zero. In clean FSDP2 runs mean accuracy was 2.60 percentage points lower. Worker agreement and model quality need separate evaluation.
 
 ## Install
 
@@ -612,7 +583,7 @@ Built-in execution-spec export/rebuild covers the narrow subset below; custom mo
 src/wetrain/          Core library (domain packages + frozen compatibility shims)
 examples/             Runnable demos (managed, bridge, RLVR, foreign frameworks)
 tests/                Unit, property, and integration tests
-docs/                 Guides, API reference, experiment reports, archive
+docs/                 Guides, API reference, experiment reports
 scripts/              Dev gates, doc sync, and verification scripts
 artifacts/            Local run outputs (gitignored)
 ```

@@ -96,7 +96,7 @@ def cloud_jobs(out):
             [
                 [
                     PY,
-                    "arxiv_repro/cloud_runs/train_icvl_ablation.py",
+                    "examples/pytrio_icvl/train_icvl_qwen4_35b.py",
                     "--actor-model",
                     "Qwen/Qwen3.5-4B",
                     "--critic-model",
@@ -201,8 +201,8 @@ def main():
             for step in steps:
                 print(tag, shlex.join(step))
         return
-    if out.is_relative_to(ROOT / "arxiv_repro"):
-        parser.error("Choose an output directory outside the published archive")
+    if any(out.is_relative_to(ROOT / folder) for folder in ("src", "scripts", "examples", "docs")):
+        parser.error("Choose an output directory outside the source and documentation directories")
     out.mkdir(parents=True, exist_ok=True)
     # Never mix incomplete output with a fresh queue.
     (out / (args.suite + ".started")).touch(exist_ok=False)
@@ -224,7 +224,7 @@ def main():
                         raise SystemExit(result.returncode)
                     break
     if args.suite == "4b":
-        subprocess.run([PY, ROOT / "arxiv_repro/analysis/paired.py", out, "--4b-only"], cwd=out, check=True)
+        subprocess.run([PY, ROOT / "scripts/analyze_paired_scores.py", out, "--4b-only"], cwd=out, check=True)
     if failures:
         raise SystemExit(f"Incomplete runs: {failures}. No scores imputed.")
 

@@ -1,6 +1,6 @@
 # WeTrain 文档导航
 
-本目录集中维护 WeTrain 的核心文档。[论文复现指南](../arxiv_repro/README.zh-CN.md)列出公开数据与验证步骤。
+本目录集中维护 WeTrain 的核心文档。[论文复现指南](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.zh-CN.md)列出公开数据与验证步骤。
 
 ## 核心入口
 
@@ -27,4 +27,4 @@
 | 目录 | 内容 |
 | --- | --- |
 | `experiments/` | 实证与对照实验报告（含 [A100 单机/多机 DDP/FSDP 实证](experiments/WeTrain_A100_DDP_FSDP_RECOVERY_2026-12-01.md)、[PyTRIO 8 类 RL/偏好优化实证](experiments/WeTrain_PyTRIO_RL_POSTTRAINING_2026-12-04.md) 及 CIFAR/VLM/策略迁移/消融报告等） |
-| [论文数据](../arxiv_repro/archive/) | 论文实验的脱敏记录、统计结果和复跑数据 |
+| [论文数据](https://github.com/isLinXu/WeTrain/tree/v0.1.0/arxiv_repro/archive/) | 论文实验的脱敏记录、统计结果和复跑数据 |

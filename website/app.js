@@ -4,7 +4,7 @@ const local = (en, cn) => zh ? cn : en;
 const suffix = local('', '.zh-CN');
 if (zh) {
   document.documentElement.lang = 'zh-CN';
-  document.title = 'WeTrain · 面向智能体的训练控制平面';
+  document.title = 'WeTrain · 训练实验工具与运行时';
   document.querySelectorAll('[data-cn]').forEach(el => el.textContent = el.dataset.cn);
   byId('language').textContent = 'English';
   byId('language').lang = 'en';
@@ -77,3 +77,11 @@ byId('chart').onclick = () => { terminal = false; render(); };
 byId('terminal').onclick = () => { terminal = true; render(); };
 narrow.addEventListener('change', render);
 render();
+
+document.querySelectorAll('[data-demo]').forEach(link => {
+  link.onclick = () => {
+    current = demos.find(([name]) => name === link.dataset.demo);
+    terminal = false;
+    render();
+  };
+});
