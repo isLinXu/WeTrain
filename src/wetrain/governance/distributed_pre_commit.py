@@ -148,6 +148,21 @@ class TorchDistributedBackend:
         self._dist.broadcast_object_list(box, src=src, group=self._group)
         return box[0]
 
+    def all_reduce_veto_flag(self, local_veto: bool) -> bool:
+        """Zero-pickle single-scalar MAX ``all_reduce`` consensus for a boolean veto flag.
+
+        Eliminates Python pickle/GIL overhead observed in ``all_gather_object`` at
+        larger world sizes (e.g. ``W=32``) when only binary agree/veto consensus is needed.
+        """
+        import torch
+
+        device = None
+        if self._dist.get_backend(group=self._group) == "nccl" and torch.cuda.is_available():
+            device = torch.device("cuda", torch.cuda.current_device())
+        flag = torch.tensor([1 if local_veto else 0], dtype=torch.int32, device=device)
+        self._dist.all_reduce(flag, op=self._dist.ReduceOp.MAX, group=self._group)
+        return bool(int(flag.item()) != 0)
+
 
 @dataclass(slots=True)
 class DistributedPreCommitDecision:
@@ -337,6 +352,24 @@ class DistributedPreCommitBarrier:
                 )
             )
         return results
+
+    def fast_flag_consensus(self, local_veto: bool) -> bool:
+        """Synchronize a single boolean veto flag across all ranks without full object gather.
+
+        Uses ``backend.all_reduce_veto_flag`` when available (e.g.
+        :class:`TorchDistributedBackend`), otherwise falls back to
+        ``all_gather_objects`` so all collective backends remain compatible.
+        """
+        fast_fn = getattr(self.backend, "all_reduce_veto_flag", None)
+        if callable(fast_fn):
+            any_veto = bool(fast_fn(bool(local_veto)))
+        else:
+            flags = self.backend.all_gather_objects(1 if local_veto else 0)
+            any_veto = any(bool(f) for f in flags)
+        self._decisions_count += 1
+        if any_veto:
+            self._rejected_count += 1
+        return any_veto
 
     def summary(self) -> dict[str, Any]:
         return {

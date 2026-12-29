@@ -93,3 +93,28 @@ def test_relaxes_when_safely_inside_trust_region() -> None:
     assert d2.action == "relax"
     assert d2.lr > d1.lr
     assert d2.kl_coef < d1.kl_coef
+
+
+def test_verl_adapter_evaluate_trust_region_updates_lr() -> None:
+    from wetrain.core.experiment import Experiment
+    from wetrain.governance.pre_commit_gate import PreCommitGate, PreCommitGatePolicy
+    from wetrain.integrations.verl import build_verl_adapter
+
+    lr_state = {"lr": 1e-5}
+    exp = Experiment(name="verl_tr_unit").optimizer("adamw", learning_rate=1e-5)
+    ctrl = AdaptiveKLLRController(
+        TrustRegionConfig(base_lr=1e-5, base_kl_coef=0.01, warmup_steps=2, min_soft_kl=0.012)
+    )
+    adapter = build_verl_adapter(
+        exp.bridge(),
+        lr_getter=lambda: lr_state["lr"],
+        lr_setter=lambda v: lr_state.__setitem__("lr", v),
+        pre_commit_gate=PreCommitGate(PreCommitGatePolicy.for_rlvr()),
+        trust_region=ctrl,
+    )
+    assert adapter.evaluate_trust_region({"actor/kl_loss": 0.02, "response_length/mean": 240.0}, step=1).action == "warmup"
+    assert adapter.evaluate_trust_region({"actor/kl_loss": 0.02, "response_length/mean": 240.0}, step=2).action == "warmup"
+    dec = adapter.evaluate_trust_region({"actor/kl_loss": 0.06, "response_length/mean": 240.0}, step=3)
+    assert dec is not None and dec.action == "damp"
+    assert lr_state["lr"] < 1e-5
+    assert adapter.last_trust_region_decision is dec

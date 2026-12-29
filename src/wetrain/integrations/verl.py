@@ -14,6 +14,7 @@ from wetrain.integrations._rl_base import (
     make_callable_lr_binding,
     normalize_aliased_metrics,
 )
+from wetrain.orchestration.rlvr_trust_region import AdaptiveKLLRController
 
 _VERL_METRIC_ALIASES: dict[str, str] = {
     "actor/pg_loss": "loss",
@@ -73,6 +74,7 @@ def build_verl_adapter(
     apply_learning_rate: bool = True,
     pre_commit_gate: PreCommitGate | None = None,
     collapse_monitor: CollapseSpectralMonitor | None = None,
+    trust_region: AdaptiveKLLRController | None = None,
 ) -> VeRLControlAdapter:
     """Factory helper for :class:`VeRLControlAdapter`."""
     return VeRLControlAdapter(
@@ -84,6 +86,7 @@ def build_verl_adapter(
         apply_learning_rate=apply_learning_rate,
         pre_commit_gate=pre_commit_gate,
         collapse_monitor=collapse_monitor,
+        trust_region=trust_region,
     )
 
 

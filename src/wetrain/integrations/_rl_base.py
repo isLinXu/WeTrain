@@ -18,6 +18,7 @@ from wetrain.governance._metrics import metric_float
 from wetrain.governance.capabilities import LearningRateBinding
 from wetrain.governance.pre_commit_gate import PreCommitDecision, PreCommitGate
 from wetrain.integrations.foreign import ForeignTrainerAdapter
+from wetrain.orchestration.rlvr_trust_region import AdaptiveKLLRController, TrustRegionDecision
 
 
 def normalize_aliased_metrics(
@@ -83,14 +84,17 @@ class BaseRLControlAdapter:
         apply_learning_rate: bool = True,
         pre_commit_gate: PreCommitGate | None = None,
         collapse_monitor: CollapseSpectralMonitor | None = None,
+        trust_region: AdaptiveKLLRController | None = None,
         use_internal_lr_fallback: bool = True,
     ) -> None:
         self.bridge = bridge
         self.apply_learning_rate = bool(apply_learning_rate)
         self.pre_commit_gate = pre_commit_gate
         self.collapse_monitor = collapse_monitor
+        self.trust_region = trust_region
         self._should_stop = False
         self._last_collapse_report: CollapseReport | None = None
+        self._last_trust_region_decision: TrustRegionDecision | None = None
         self._lr_value: float = float(
             learning_rate if learning_rate is not None else self.DEFAULT_LR
         )
@@ -135,6 +139,35 @@ class BaseRLControlAdapter:
     @property
     def last_collapse_report(self) -> CollapseReport | None:
         return self._last_collapse_report
+
+    @property
+    def last_trust_region_decision(self) -> TrustRegionDecision | None:
+        return self._last_trust_region_decision
+
+    def evaluate_trust_region(
+        self,
+        raw_metrics: Mapping[str, Any],
+        *,
+        step: int,
+        apply_lr: bool = True,
+    ) -> TrustRegionDecision | None:
+        """Evaluate attached :class:`AdaptiveKLLRController` and optionally apply governed LR."""
+        if self.trust_region is None:
+            return None
+        metrics = normalize_aliased_metrics(raw_metrics, self.METRIC_ALIASES, drop_non_finite=False)
+        kl = metrics.get("kl")
+        if kl is None:
+            return None
+        mean_tokens = metrics.get("mean_response_tokens")
+        decision = self.trust_region.step(step=step, kl=kl, mean_tokens=mean_tokens)
+        self._last_trust_region_decision = decision
+        if apply_lr and self.apply_learning_rate:
+            if self._lr_binding is not None:
+                self._lr_binding.write(decision.lr)
+            elif self._optimizer is not None:
+                for pg in self._optimizer.param_groups:
+                    pg["lr"] = float(decision.lr)
+        return decision
 
     def evaluate_pre_commit(
         self,
