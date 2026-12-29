@@ -1,6 +1,6 @@
 """WeTrain public SDK for the agent-native training control plane."""
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 from .agents import (
     AdaptiveLRAgent,

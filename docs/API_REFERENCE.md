@@ -1,6 +1,6 @@
 # WeTrain API Reference
 
-> Version: 0.1.1
+> Version: 0.1.2
 > This document covers the core public API of WeTrain — the Agent-native Training OS.
 
 ---

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Replay gradient-norm and KL limits on CSV logs with `wetrain-control replay`. Compare decisions in an HTML report or export a JSON summary. The CLI reports missing files, empty logs and absent metrics.
+- Preserve non-finite PyTorch and NumPy scalars in the pre-update gate, distributed checks, flight recorder and RL metric adapters.
+- Support native Hugging Face Trainer callback events and optimizer binding without a matching optimizer node in the WeTrain graph.
+- Show runnable examples when opening the CLI, explain how to install server dependencies and parse Windows drive paths in workload factories.
+
 ## 0.1.1
 
 The runtime repository now links to the v0.1.0 paper snapshot. Experiment queues and the PyTRIO example run directly from the current checkout.
