@@ -268,7 +268,7 @@ def main() -> int:
         if missing:
             report.add(CheckResult(name=name, kind="pytest", status="skipped", detail=f"{'/'.join(missing)} missing"))
         else:
-            check_pytest(report, name, [f"tests/integration/test_{name}.py"])
+            check_pytest(report, name, [f"tests/integration/test_{name}.py", f"tests/integration/test_protect_{framework}.py"])
 
     if not trl_missing:
         check_demo(
