@@ -1,6 +1,6 @@
 """WeTrain public SDK for the agent-native training control plane."""
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 from .agents import (
     AdaptiveLRAgent,
@@ -298,6 +298,8 @@ __all__ = [
     "UnslothWeTrainCallback",
     "WorkUnit",
     "YOLOWeTrainCallbacks",
+    "TrainingMonitor",
+    "attach",
     "attach_hf_trainer_callback",
     "attach_ms_swift_callback",
     "attach_unsloth_callback",
@@ -532,6 +534,8 @@ _lazy_attr_map: dict[str, tuple[str, str]] = {
     "UnslothWeTrainCallback": (".integrations", "UnslothWeTrainCallback"),
     "WorkUnit": (".integrations", "WorkUnit"),
     "YOLOWeTrainCallbacks": (".integrations", "YOLOWeTrainCallbacks"),
+    "TrainingMonitor": (".integrations", "TrainingMonitor"),
+    "attach": (".integrations", "attach"),
     "attach_hf_trainer_callback": (".integrations", "attach_hf_trainer_callback"),
     "attach_ms_swift_callback": (".integrations", "attach_ms_swift_callback"),
     "attach_unsloth_callback": (".integrations", "attach_unsloth_callback"),

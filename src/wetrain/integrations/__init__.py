@@ -63,6 +63,7 @@ from .mlx_lm import (
     mlx_optimizer_lr_binding,
     normalize_mlx_metrics,
 )
+from .monitor import TrainingMonitor, attach
 from .ms_swift import (
     SWIFT_CALLBACK_KEY,
     MSSwiftWeTrainCallback,
@@ -178,6 +179,8 @@ __all__ = [
     "VeRLControlAdapter",
     "WorkUnit",
     "YOLOWeTrainCallbacks",
+    "TrainingMonitor",
+    "attach",
     "attach_hf_trainer_callback",
     "auto_attach",
     "build_accelerate_adapter",

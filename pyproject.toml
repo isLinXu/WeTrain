@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wetrain"
-version = "0.1.2"
+version = "0.1.3"
 description = "Training harness and runtime for testing safety rules, coordinating updates and replaying decisions."
 readme = "PYPI.md"
 requires-python = ">=3.10"
@@ -38,13 +38,15 @@ classifiers = [
 Homepage = "https://islinxu.github.io/WeTrain/"
 Repository = "https://github.com/isLinXu/WeTrain"
 Issues = "https://github.com/isLinXu/WeTrain/issues"
-Documentation = "https://github.com/isLinXu/WeTrain/blob/v0.1.2/docs/integration-guide.md"
+Documentation = "https://github.com/isLinXu/WeTrain/blob/v0.1.3/docs/integration-guide.md"
 
 [project.optional-dependencies]
 repro = ["numpy>=1.24,<3"]
 mlx = ["mlx>=0.20", "mlx-lm>=0.20"]
 dev = ["pytest", "pytest-benchmark", "hypothesis>=6.168.5,<6.169", "ruff", "mypy", "fastapi>=0.100", "httpx", "uvicorn>=0.20"]
 server = ["fastapi>=0.100", "httpx", "uvicorn>=0.20"]
+pytorch = ["torch>=2.0"]
+trl = ["trl>=1.20,<2"]
 huggingface = ["transformers>=4.40", "accelerate>=1.1"]
 lightning = ["pytorch-lightning>=2.0"]
 keras = ["keras>=3.3,<4"]
