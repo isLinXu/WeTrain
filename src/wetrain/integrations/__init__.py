@@ -78,6 +78,7 @@ from .openrlhf import (
     normalize_openrlhf_metrics,
 )
 from .optax import OptaxLoopAdapter, optax_learning_rate_binding
+from .protection import TrainingGuard, protect
 from .pytorch import PyTorchLoopAdapter
 from .pytrio import (
     PyTRIOAdamParams,
@@ -179,6 +180,8 @@ __all__ = [
     "VeRLControlAdapter",
     "WorkUnit",
     "YOLOWeTrainCallbacks",
+    "TrainingGuard",
+    "protect",
     "TrainingMonitor",
     "attach",
     "attach_hf_trainer_callback",

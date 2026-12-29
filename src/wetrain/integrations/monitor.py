@@ -108,6 +108,21 @@ class TrainingMonitor:
                 warnings.warn(f"WeTrain stopped recording this run: {exc}", RuntimeWarning, stacklevel=2)
 
 
+def _native_gradient_norm(parameters: list[Any]) -> float:
+    """Use a grouped reduction when possible, with stable overflow and sparse handling."""
+    import torch
+
+    total_norm = getattr(torch.nn.utils, "get_total_norm", None)
+    if total_norm is not None and all(p.grad.layout == torch.strided for p in parameters):
+        norm = float(total_norm([p.grad.detach() for p in parameters]).item())
+        if isfinite(norm):
+            return norm
+    # A finite fp16 gradient can have a norm above the fp16 range.
+    from wetrain.torch.torch_utils import _gradient_norm
+
+    return _gradient_norm(parameters)
+
+
 def _attach_optimizer(optimizer: Any, monitor: TrainingMonitor) -> Callable[[], None]:
     import torch
 
@@ -118,14 +133,7 @@ def _attach_optimizer(optimizer: Any, monitor: TrainingMonitor) -> Callable[[], 
         parameters = [p for group in opt.param_groups for p in group["params"] if p.grad is not None]
         metrics = {}
         if parameters:
-            total_norm = getattr(torch.nn.utils, "get_total_norm", None)
-            if total_norm is not None and all(p.grad.layout == torch.strided for p in parameters):
-                metrics["grad_norm"] = float(total_norm([p.grad.detach() for p in parameters]).item())
-            # A finite fp16 gradient can have a norm above the fp16 range.
-            if "grad_norm" not in metrics or not isfinite(metrics["grad_norm"]):
-                from wetrain.torch.torch_utils import _gradient_norm
-
-                metrics["grad_norm"] = _gradient_norm(parameters)
+            metrics["grad_norm"] = _native_gradient_norm(parameters)
         dist = torch.distributed
         writer = not (dist.is_available() and dist.is_initialized()) or dist.get_rank() == 0
         monitor._observe(monitor.steps + 1, metrics, opt, writer=writer)
@@ -201,15 +209,7 @@ def _attach_lightning(trainer: Any, monitor: TrainingMonitor, namespace: str) ->
     return remove
 
 
-def attach(target: Any, *, log_path: str | Path | None = None) -> TrainingMonitor:
-    """Observe an existing PyTorch optimizer, HF/TRL Trainer or Lightning Trainer.
-
-    Attach before training. Native training and checkpoint policies are untouched.
-    Set log_path to a fresh file to record observations for offline replay.
-    Use monitor.detach() or a with block to release the hook.
-    """
-    path = Path(log_path).expanduser().resolve() if log_path is not None else None
-
+def _identify_target(target: Any) -> tuple[str, set[str]]:
     # Walk the MRO so user subclasses and TRL's Trainer subclasses keep their identity.
     modules = {cls.__module__.split(".")[0] for cls in type(target).__mro__}
     if "torch" in modules and hasattr(target, "param_groups"):
@@ -220,7 +220,19 @@ def attach(target: Any, *, log_path: str | Path | None = None) -> TrainingMonito
         framework = "trl" if "trl" in modules else "huggingface"
     else:
         raise TypeError("Pass a PyTorch optimizer, Hugging Face Trainer, TRL trainer or Lightning Trainer.")
+    return framework, modules
 
+
+def attach(target: Any, *, log_path: str | Path | None = None) -> TrainingMonitor:
+    """Observe an existing PyTorch optimizer, HF/TRL Trainer or Lightning Trainer.
+
+    Attach before training. Native training and checkpoint policies are untouched.
+    Set log_path to a fresh file to record observations for offline replay.
+    Use monitor.detach() or a with block to release the hook.
+    """
+    path = Path(log_path).expanduser().resolve() if log_path is not None else None
+
+    framework, modules = _identify_target(target)
     key = id(target)
     current = _ACTIVE.get(key)
     if current is not None and current._target is not None and current._target() is target:
