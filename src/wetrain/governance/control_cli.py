@@ -11,11 +11,13 @@ Consolidates control-plane operational commands behind one clean interface::
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.util
 import json
 import platform
 import sys
 import tempfile
+from math import isfinite
 from pathlib import Path
 from time import perf_counter
 from typing import Any
@@ -109,10 +111,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_cert.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
-    p_rep = sub.add_parser("replay", help="Zero-GPU What-If replay on a .wtflight.jsonl log.")
-    p_rep.add_argument("flight_log", type=Path)
-    p_rep.add_argument("--max-kl", type=float, default=0.10)
-    p_rep.add_argument("--kl-metric", default="dpo/kl_penalty")
+    p_rep = sub.add_parser("replay", help="Compare decisions on a .wtflight.jsonl log or a CSV (step, metric, optional committed).")
+    p_rep.add_argument("flight_log", type=Path, help="WeTrain flight log or CSV with step, selected metrics and optional committed.")
+    p_rep.add_argument("--max-kl", type=float, help="KL limit (default 0.10 when no other limit is set).")
+    p_rep.add_argument("--kl-metric", help="KL field (CSV: kl, flight log: dpo/kl_penalty).")
+    p_rep.add_argument("--max-grad-norm", type=float, help="Veto updates above this gradient norm.")
+    p_rep.add_argument("--grad-norm-metric", default="grad_norm", help="Gradient norm field (default: grad_norm).")
     p_rep.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_rep.add_argument("--html-out", type=Path, default=None)
 
@@ -138,10 +142,30 @@ def main(argv: list[str] | None = None) -> int:
         return cert_main(["--adapter", args.adapter, "--format", args.format])
 
     if args.command == "replay":
-        policy = PreCommitGatePolicy(max_kl=args.max_kl, kl_metric=args.kl_metric)
-        report = FlightReplayer().replay(args.flight_log, candidate_policy=policy)
-        if args.html_out is not None:
-            report.export_html(args.html_out)
+        path = args.flight_log
+        if not path.is_file():
+            parser.error(f"Replay input is not a file: {path}")
+        if args.html_out and args.html_out.exists() and path.samefile(args.html_out):
+            parser.error("--html-out must differ from the input file")
+        max_kl = args.max_kl
+        if max_kl is None and args.max_grad_norm is None:
+            max_kl = 0.10
+        if any(v is not None and (not isfinite(v) or v <= 0) for v in (max_kl, args.max_grad_norm)):
+            parser.error("Replay thresholds must be finite and positive")
+        policy = PreCommitGatePolicy(
+            max_kl=max_kl,
+            kl_metric=args.kl_metric or ("kl" if path.suffix.lower() == ".csv" else "dpo/kl_penalty"),
+            max_grad_norm=args.max_grad_norm,
+            grad_norm_metric=args.grad_norm_metric,
+        )
+        try:
+            report = FlightReplayer().replay(path, candidate_policy=policy, require_metrics=True)
+            if not report.total_steps:
+                parser.error(f"No replay records in {path}")
+            if args.html_out is not None:
+                report.export_html(args.html_out)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error) as exc:
+            parser.error(f"Cannot replay {path}: {exc}")
         if args.format == "json":
             print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
         else:

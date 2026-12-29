@@ -8,6 +8,7 @@ policies against historical crash/collapse logs at zero GPU cost.
 
 from __future__ import annotations
 
+import csv
 import html
 import json
 from collections.abc import Mapping
@@ -146,9 +147,11 @@ class ReplayDiffReport:
     estimated_saved_steps: int
     estimated_saved_step_ratio: float
     step_outcomes: list[ReplayStepOutcome] = field(default_factory=list)
+    assumed_commits: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **({"assumed_commits": self.assumed_commits} if self.source_path.lower().endswith(".csv") else {}),
             "source_path": self.source_path,
             "total_steps": self.total_steps,
             "original_first_reject_step": self.original_first_reject_step,
@@ -166,20 +169,24 @@ class ReplayDiffReport:
             [
                 f"# WeTrain What-If Flight Replay Report (`{Path(self.source_path).name}`)",
                 "",
+                *(["CSV has no committed column. Baseline assumes all logged updates ran."] if self.assumed_commits else []),
                 f"- **Total Replayed Steps**: `{self.total_steps}`",
                 f"- **Original First Reject Step**: `{self.original_first_reject_step}`",
                 f"- **Candidate First Reject Step**: `{self.candidate_first_reject_step}`",
-                f"- **Early Warning Lead (steps)**: `{self.lead_steps}`",
+                f"- **Steps to first original rejection or log end**: `{self.lead_steps}`",
                 f"- **Rejects (orig -> candidate)**: `{self.original_reject_count} -> {self.candidate_reject_count}`",
-                f"- **Candidate Rollbacks**: `{self.candidate_rollback_count}`",
-                f"- **Estimated Saved Post-Reject Steps**: `{self.estimated_saved_steps}` "
+                f"- **Candidate Rollback Requests**: `{self.candidate_rollback_count}`",
+                f"- **Logged rows in warning window**: `{self.estimated_saved_steps}` "
                 f"(`{self.estimated_saved_step_ratio * 100:.1f}%`)",
+                "",
+                "Replay compares logged decisions only. It does not measure compute savings or accuracy.",
             ]
         )
 
     def to_html(self) -> str:
         """Render a self-contained, zero-dependency HTML + inline SVG replay report."""
         title = html.escape(Path(self.source_path).name)
+        baseline = "Baseline assumes all logged updates ran. " if self.assumed_commits else ""
         width, height = 680, 120
         n = max(1, len(self.step_outcomes))
         svg_nodes: list[str] = [
@@ -193,7 +200,7 @@ class ReplayDiffReport:
                 f'<circle cx="{x:.1f}" cy="60" r="{r}" fill="{color}">'
                 f"<title>Step {item.step}: {html.escape(item.candidate_reason)}</title></circle>"
             )
-            if idx in (0, n - 1) or not item.candidate_committed:
+            if idx in (0, n - 1) or (n <= 16 and not item.candidate_committed):
                 svg_nodes.append(
                     f'<text x="{x:.1f}" y="90" text-anchor="middle" font-size="11" fill="#475569">S{item.step}</text>'
                 )
@@ -213,25 +220,35 @@ class ReplayDiffReport:
         return (
             "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             f"<title>WeTrain What-If Replay — {title}</title>"
-            "<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:24px auto;"
-            "padding:0 16px;color:#0f172a;} .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;"
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<style>body{overflow-wrap:anywhere;font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:24px auto;"
+            "padding:0 16px;color:#0f172a;} .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;"
             "margin:16px 0;} .card{border:1px solid #e2e8f0;border-radius:8px;padding:12px;background:#f8fafc;}"
             ".card b{font-size:20px;display:block;margin-top:4px;} table{width:100%;border-collapse:collapse;"
             "margin-top:16px;font-size:13px;} th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:left;}"
-            "th{background:#f1f5f9;}</style></head><body>"
-            f"<h1>WeTrain What-If Flight Replay Report: <code>{title}</code></h1>"
+            "th{background:#f1f5f9;}svg{max-width:100%;height:auto}.decisions{overflow-x:auto}"
+            "h1{font-size:23px}h1 code{display:block;font-size:15px;color:#475569;margin-top:8px}"
+            "@media(max-width:700px){body{font-size:14px;margin:12px auto}.kpis{grid-template-columns:1fr 1fr}"
+            ".card{padding:8px}table,thead,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1.5fr 1.5fr}"
+            "th:nth-child(n+4){display:none}td:nth-child(n+4){grid-column:1/-1;color:#475569;border-top:0}"
+            "td:nth-child(4)::before{content:'Rollback requested: '}td:nth-child(5)::before{content:'Reason: '}"
+            "tbody tr{margin-bottom:10px}th,td{border-right:0;border-left:0}}</style></head><body>"
+            f"<h1>WeTrain What-If Flight Replay Report <code>{title}</code></h1>"
+            f"<p>{baseline}Replay compares logged decisions only. It does not measure compute savings or accuracy.</p>"
+            "<strong>Original → Candidate</strong>"
             "<div class='kpis'>"
-            f"<div class='card'>Total Steps<b>{self.total_steps}</b></div>"
-            f"<div class='card'>First Reject (Orig → Cand)<b>{self.original_first_reject_step} → {self.candidate_first_reject_step}</b></div>"
-            f"<div class='card'>Early Lead<b>{self.lead_steps} steps</b></div>"
-            f"<div class='card'>Est. Saved Compute<b>{self.estimated_saved_step_ratio * 100:.1f}%</b></div>"
+            f"<div class='card'>Logged steps<b>{self.total_steps}</b></div>"
+            f"<div class='card'>First rejection<b>{self.original_first_reject_step if self.original_first_reject_step is not None else '—'} → "
+            f"{self.candidate_first_reject_step if self.candidate_first_reject_step is not None else '—'}</b></div>"
+            f"<div class='card'>Rejections<b>{self.original_reject_count} → {self.candidate_reject_count}</b></div>"
+            f"<div class='card'>Decision changes<b>{sum(o.original_committed != o.candidate_committed for o in self.step_outcomes)}</b></div>"
             "</div>"
             f"<svg width='{width}' height='{height}' viewBox='0 0 {width} {height}' "
             "style='border:1px solid #e2e8f0;border-radius:8px;background:#fff;'>"
             + "".join(svg_nodes)
             + "</svg>"
-            "<table><thead><tr><th>Step</th><th>Original</th><th>Candidate</th><th>Rollback</th><th>Reason</th></tr></thead>"
-            f"<tbody>{''.join(rows_html)}</tbody></table></body></html>"
+            "<div class='decisions'><table><thead><tr><th>Step</th><th>Original</th><th>Candidate</th><th>Rollback requested</th><th>Reason</th></tr></thead>"
+            f"<tbody>{''.join(rows_html)}</tbody></table></div></body></html>"
         )
 
     def export_html(self, output_path: str | Path) -> Path:
@@ -242,16 +259,67 @@ class ReplayDiffReport:
         return out
 
 
+def _load_metric_csv(path: Path, policy: PreCommitGatePolicy) -> tuple[list[FlightRecord], bool]:
+    """Read only the columns selected by the policy, without loading a training framework."""
+    metrics = set()
+    if policy.max_grad_norm is not None:
+        metrics.add(policy.grad_norm_metric)
+    if policy.max_kl is not None:
+        metrics.add(policy.kl_metric)
+    if policy.max_loss_ratio is not None:
+        metrics.add(policy.loss_metric)
+    if not metrics or metrics.intersection({"step", "committed", ""}):
+        raise ValueError("Select a CSV metric with a threshold, e.g. --max-grad-norm 6")
+    records: list[FlightRecord] = []
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        rows = csv.DictReader(fh, strict=True)
+        fields = rows.fieldnames or []
+        if len(fields) != len(set(fields)):
+            raise ValueError("CSV contains duplicate column names")
+        missing = (metrics | {"step"}).difference(fields)
+        if missing:
+            raise ValueError(f"Missing CSV column(s): {', '.join(sorted(missing))}")
+        columns = sorted(metrics)
+        for row in rows:
+            if None in row or None in row.values():
+                raise ValueError(f"CSV line {rows.line_num}: wrong number of fields")
+            try:
+                step = int(row["step"])
+                values = {k: float(row[k]) for k in columns}
+            except ValueError as exc:
+                raise ValueError(f"CSV line {rows.line_num}: expected an integer step and numeric metrics") from exc
+            if step < 0 or (records and step <= records[-1].step):
+                raise ValueError(f"CSV line {rows.line_num}: steps must be nonnegative and strictly increasing")
+            flag = row.get("committed", "true").strip().lower()
+            if flag not in {"true", "false", "1", "0"}:
+                raise ValueError(f"CSV line {rows.line_num}: committed must be true, false, 1 or 0")
+            records.append(FlightRecord(step, 0.0, values, committed=flag in {"true", "1"}))
+    return records, "committed" not in fields
+
+
 class FlightReplayer:
-    """Replays historical ``.wtflight.jsonl`` logs against candidate ``PreCommitGatePolicy``."""
+    """Replay a WeTrain flight log or CSV of selected metrics under a candidate policy."""
 
     def replay(
         self,
         path: str | Path,
         *,
         candidate_policy: PreCommitGatePolicy,
+        require_metrics: bool = False,
     ) -> ReplayDiffReport:
-        records = FlightRecorder.load(path)
+        assumed_commits = False
+        if Path(path).suffix.lower() == ".csv":
+            records, assumed_commits = _load_metric_csv(Path(path), candidate_policy)
+        else:
+            records = FlightRecorder.load(path)
+            if records and require_metrics:
+                for limit, key in (
+                    (candidate_policy.max_kl, candidate_policy.kl_metric),
+                    (candidate_policy.max_grad_norm, candidate_policy.grad_norm_metric),
+                    (candidate_policy.max_loss_ratio, candidate_policy.loss_metric),
+                ):
+                    if limit is not None and not any(key in rec.metrics for rec in records):
+                        raise ValueError(f"No recorded values for metric {key!r}. Check the metric name.")
         gate = PreCommitGate(candidate_policy)
         gate.record_anchor(step=0, path="replay://init-anchor")
 
@@ -297,7 +365,12 @@ class FlightReplayer:
                 # Original run never rejected; candidate caught an unguarded spike before end.
                 lead_steps = records[-1].step - cand_first_reject
 
-        saved_steps = max(0, lead_steps)
+        # Sparse logs contain fewer rows than optimizer steps. Count observations
+        # in the lead window for the historical estimated_saved_* fields.
+        saved_steps = 0
+        if cand_first_reject is not None and lead_steps > 0:
+            end = cand_first_reject + lead_steps
+            saved_steps = sum(cand_first_reject <= rec.step < end for rec in records)
         saved_ratio = (saved_steps / len(records)) if records else 0.0
         return ReplayDiffReport(
             source_path=str(path),
@@ -311,6 +384,7 @@ class FlightReplayer:
             estimated_saved_steps=saved_steps,
             estimated_saved_step_ratio=saved_ratio,
             step_outcomes=outcomes,
+            assumed_commits=assumed_commits,
         )
 
 

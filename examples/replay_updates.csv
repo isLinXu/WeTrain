@@ -1,0 +1,7 @@
+step,grad_norm,committed
+1,1.2,true
+2,1.1,true
+3,8.3,true
+4,2.0,true
+5,12.4,false
+6,1.6,true
