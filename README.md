@@ -6,12 +6,14 @@
 
 ## Quick start
 
-Python 3.10+ · CPU · [PyPI](https://pypi.org/project/wetrain/) · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
+Python 3.10+ · CPU · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
+
+Install from GitHub Releases. pip verifies the SHA-256 digest.
 
 ### safety
 
 ```bash
-python -m pip install wetrain
+python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
 python -m wetrain demo safety
 ```
 
@@ -344,7 +346,7 @@ Agents never receive the full `Runtime`. They propose decisions from isolated st
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install wetrain
+python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
 ```
 
 For development, run `python -m pip install -e .` at the repository root. Without an editable install, pass `PYTHONPATH=src` when running scripts or examples.

@@ -7,7 +7,7 @@ WeTrain gives training agents a way to propose changes that the host trainer can
 Install the package and run the first CPU demo. Use `wetrain demo --help` to list all six.
 
 ```bash
-python -m pip install wetrain==0.1.0
+python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
 python -m wetrain demo safety
 ```
 
