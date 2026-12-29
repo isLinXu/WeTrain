@@ -38,3 +38,16 @@ def test_bilingual_demo_gallery() -> None:
             xml = ElementTree.fromstring(svg)
             assert xml.findtext("{http://www.w3.org/2000/svg}title")
             assert "href=" not in svg and "<script" not in svg
+
+
+def test_overview_matches_cpu_demos() -> None:
+    from scripts.render_overview import render, run
+
+    data = {name: run(name) for name in ("safety", "distributed", "recovery", "agent")}
+    for lang in ("", ".zh-CN"):
+        readme = (ROOT / f"README{lang}.md").read_text(encoding="utf-8")
+        assert "docs/assets/architecture.png" in readme
+        for variant in ("", ".mobile"):
+            path = f"docs/assets/impact{variant}{lang}.svg"
+            assert path in readme
+            assert (ROOT / path).read_text(encoding="utf-8") == render(data, bool(lang), bool(variant))

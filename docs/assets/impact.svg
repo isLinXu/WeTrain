@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 448" width="1060" height="448" role="img">
+<title>What happens after one bad label?</title><rect width="100%" height="100%" rx="20" fill="#0b1c30"/>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}</style>
+<text x="28" y="36" font-size="16" fill="#5af0c1" font-weight="700" text-anchor="start">CPU DEMO    /    ADAMW</text>
+<text x="28" y="77" font-size="31" fill="#f3f9ff" font-weight="700" text-anchor="start">What happens after one bad label?</text>
+<text x="28" y="115" font-size="17" fill="#b3c8d8" font-weight="500" text-anchor="start">Model weight</text>
+<text x="34" y="312" font-size="16" fill="#b3c8d8" font-weight="500" text-anchor="end">0</text>
+<path d="M55 306L650 306" stroke="#29415a" stroke-dasharray="none"/>
+<text x="34" y="231" font-size="16" fill="#b3c8d8" font-weight="500" text-anchor="end">1</text>
+<path d="M55 225L650 225" stroke="#29415a" stroke-dasharray="none"/>
+<text x="34" y="150" font-size="16" fill="#b3c8d8" font-weight="500" text-anchor="end">2</text>
+<path d="M55 144L650 144" stroke="#66849c" stroke-dasharray="5 5"/>
+<text x="650" y="129" font-size="16" fill="#b3c8d8" font-weight="500" text-anchor="end">Target = 2</text>
+<path d="M253.33333333333334 137L253.33333333333334 307" stroke="#ff967e" stroke-dasharray="4 5"/>
+<text x="253.33333333333334" y="127" font-size="17" fill="#ff967e" font-weight="700" text-anchor="middle">Bad label</text>
+<text x="55.0" y="332" font-size="17" fill="#b3c8d8" font-weight="600" text-anchor="middle">0</text>
+<text x="253.33333333333334" y="332" font-size="17" fill="#ff967e" font-weight="600" text-anchor="middle">8</text>
+<text x="451.6666666666667" y="332" font-size="17" fill="#b3c8d8" font-weight="600" text-anchor="middle">16</text>
+<text x="650.0" y="332" font-size="17" fill="#b3c8d8" font-weight="600" text-anchor="middle">24</text>
+<text x="615" y="332" font-size="15" fill="#b3c8d8" font-weight="500" text-anchor="end">Step</text>
+<polyline points="55.00,306.00 79.79,297.90 104.58,289.82 129.38,281.77 154.17,273.77 178.96,265.82 203.75,257.94 228.54,250.13 253.33,253.57 278.12,256.52 302.92,259.05 327.71,261.21 352.50,263.04 377.29,264.58 402.08,265.86 426.88,266.90 451.67,267.73 476.46,268.37 501.25,268.82 526.04,269.12 550.83,269.27 575.62,269.28 600.42,269.16 625.21,268.93 650.00,268.60" stroke="#ff967e" stroke-width="4" stroke-linejoin="round" fill="none"/>
+<circle cx="650" cy="268.5977685393619" r="6" fill="#ff967e"/>
+<text x="642" y="255.59776853936188" font-size="18" fill="#ff967e" font-weight="700" text-anchor="end">No gate</text>
+<polyline points="55.00,306.00 79.79,297.90 104.58,289.82 129.38,281.77 154.17,273.77 178.96,265.82 203.75,257.94 228.54,250.13 253.33,250.13 278.12,242.42 302.92,234.82 327.71,227.34 352.50,220.01 377.29,212.83 402.08,205.83 426.88,199.02 451.67,192.43 476.46,186.06 501.25,179.95 526.04,174.10 550.83,168.54 575.62,163.28 600.42,158.33 625.21,153.71 650.00,149.43" stroke="#5af0c1" stroke-width="4" stroke-linejoin="round" fill="none"/>
+<circle cx="650" cy="149.4250717309411" r="6" fill="#5af0c1"/>
+<text x="642" y="195.4250717309411" font-size="18" fill="#5af0c1" font-weight="700" text-anchor="end">WeTrain</text>
+<rect x="695" y="30" width="335" height="302" rx="14" fill="#142e47"/>
+<text x="716" y="68" font-size="19" fill="#f3f9ff" font-weight="700" text-anchor="start">Final validation MSE ↓</text>
+<text x="716" y="110" font-size="18" fill="#ff967e" font-weight="600" text-anchor="start">No gate</text>
+<text x="716" y="159" font-size="42" fill="#ff967e" font-weight="700" text-anchor="start">2.957743</text>
+<text x="716" y="220" font-size="18" fill="#5af0c1" font-weight="600" text-anchor="start">WeTrain</text>
+<text x="716" y="269" font-size="42" fill="#5af0c1" font-weight="700" text-anchor="start">0.005607</text>
+<path d="M28 355L1032 355" stroke="#29415a" stroke-dasharray="none"/>
+<text x="32" y="388" font-size="17" fill="#b3c8d8" font-weight="500" text-anchor="start">Replica disagreement</text>
+<text x="32" y="425" font-size="26" fill="#5af0c1" font-weight="700" text-anchor="start">1  →  0</text>
+<text x="379" y="388" font-size="17" fill="#b3c8d8" font-weight="500" text-anchor="start">Updates to recover</text>
+<text x="379" y="425" font-size="26" fill="#5af0c1" font-weight="700" text-anchor="start">24  →  16</text>
+<text x="726" y="388" font-size="17" fill="#b3c8d8" font-weight="500" text-anchor="start">Out-of-policy writes</text>
+<text x="726" y="425" font-size="26" fill="#5af0c1" font-weight="700" text-anchor="start">2  →  0</text>
+</svg>

@@ -2,9 +2,16 @@
 
 [![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
 
-**Block bad updates.** WeTrain lets your loop skip steps across workers and limit agent changes.
+**Catch bad updates before they reach the optimizer.** WeTrain helps workers skip the same update, limits what agents can change and records decisions for replay. Your framework keeps the loop, optimizer and checkpoints.
+
+<picture>
+  <source media="(max-width: 740px)" srcset="docs/assets/impact.mobile.svg">
+  <img src="docs/assets/impact.svg" width="100%" alt="A bad label at step 8 sends the unguarded weight off course. A veto reduces final validation MSE from 2.957743 to 0.005607.">
+</picture>
+
+The plot shows a synthetic regression task. The three comparisons below it come from separate CPU demos of simulated workers, checkpoint recovery and agent permissions. Arrows run from baseline to WeTrain.
 
 ## Quick start
 
@@ -183,6 +190,28 @@ Use `--mode render` to render existing recordings only. Pass `--font /path/to/mo
 
 </details>
 
+## Architecture
+
+[![Figure 1. Adapters connect host frameworks to the WeTrain control kernel](docs/assets/architecture.png)](docs/assets/architecture.png)
+
+The report tests 12 of the 19 adapter targets with proxy workloads. A pre-update veto requires a host hook that honors the decision. [Open the original vector figure ↗](arxiv_repro/paper/figures/fig1/1/picture.pdf)
+
+<details>
+<summary>Component overview</summary>
+
+```text
+Experiment / TorchExperiment / GenericTrainingBridge
+    -> Runtime state, graph, memory, checkpoints, artifacts
+        -> AgentOrchestrator
+            -> RuntimeBlackboard + coordination strategy
+                -> MutationHandler / RuntimeMutationProvider
+                    -> backend mutation, governed state transition
+```
+
+Agents never receive the full `Runtime`. They propose decisions from isolated state snapshots and apply changes strictly through the governed `MutationProvider` contract. Core APIs (`Experiment`, `Goal`, `GenericTrainingBridge`) import without PyTorch; torch-backed symbols load lazily on first access.
+
+</details>
+
 ## Protect your own training loop
 
 WeTrain is an agent-native training control plane. With the [Bridge](docs/integration-guide.md), your framework keeps its training loop, optimizer and checkpoints.
@@ -324,24 +353,6 @@ python arxiv_repro/reproduce.py cpu
 The local run covers 19 adapter contracts, 100 MCP cases, ICVL autograd, 1,008 two-process decisions and AdamW fault injection. Contract checks include simulated clients. Twelve targets use proxy workloads. The host must honor vetoes and restores. Two-GPU and PyTRIO launchers require separate setup and default to preview mode.
 
 Offline verification and the CPU experiments require no API keys. The optional Tencent LKEAP examples read `WETRAIN_LKEAP_API_KEY` from the environment. Keep credentials out of source files.
-
-## Architecture
-
-<details>
-<summary>Component overview</summary>
-
-```text
-Experiment / TorchExperiment / GenericTrainingBridge
-    -> Runtime state, graph, memory, checkpoints, artifacts
-        -> AgentOrchestrator
-            -> RuntimeBlackboard + coordination strategy
-                -> MutationHandler / RuntimeMutationProvider
-                    -> backend mutation, governed state transition
-```
-
-Agents never receive the full `Runtime`. They propose decisions from isolated state snapshots and apply changes strictly through the governed `MutationProvider` contract. Core APIs (`Experiment`, `Goal`, `GenericTrainingBridge`) import without PyTorch; torch-backed symbols load lazily on first access.
-
-</details>
 
 ## Install
 

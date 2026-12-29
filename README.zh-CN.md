@@ -2,9 +2,16 @@
 
 [![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [报告](arxiv_repro/paper/main.pdf) · [接入](docs/integration-guide.md)
+[English](README.md) · [中文](README.zh-CN.md) · [报告](arxiv_repro/paper/main.pdf) · [接入](docs/integration-guide.md) · [**交互演示 ↗**](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [架构](#架构)
 
-**在优化器更新前拦住异常梯度。** WeTrain 让现有训练循环同步各进程的跳步决策，并限制 Agent 的写入权限。
+**在优化器更新前拦住异常梯度。** WeTrain 让各进程一致跳过异常更新，限制 Agent 的写入范围，并记录决策供回放。训练循环、优化器和检查点仍由原框架管理。
+
+<picture>
+  <source media="(max-width: 740px)" srcset="docs/assets/impact.mobile.zh-CN.svg">
+  <img src="docs/assets/impact.zh-CN.svg" width="100%" alt="第 8 步注入错误标签。拦截异常更新后，最终验证均方误差从 2.957743 降至 0.005607。">
+</picture>
+
+上图来自合成回归实验。下方三项分别来自进程协同模拟、检查点恢复和 Agent 权限演示，箭头从基线指向启用保护后的结果。
 
 ## 快速开始
 
@@ -183,6 +190,28 @@ python scripts/record_demo_gifs.py
 
 </details>
 
+## 架构
+
+[![论文图 1 · 宿主框架通过适配器连接 WeTrain 控制内核](docs/assets/architecture.png)](docs/assets/architecture.png)
+
+19 个适配目标中，12 个使用代理负载验证。更新前否决需要宿主提供相应钩子并执行决策。 [查看原始矢量图 ↗](arxiv_repro/paper/figures/fig1/1/picture.pdf)
+
+<details>
+<summary>查看组件关系</summary>
+
+```text
+Experiment / TorchExperiment / GenericTrainingBridge
+    -> Runtime state, graph, memory, checkpoints, artifacts
+        -> AgentOrchestrator
+            -> RuntimeBlackboard + coordination strategy
+                -> MutationHandler / RuntimeMutationProvider
+                    -> backend mutation, governed state transition
+```
+
+Agent 不会拿到完整 `Runtime`。决策阶段读取隔离状态快照，执行阶段严格通过受治理的 `MutationProvider` 写回。`Experiment`、`Goal`、`GenericTrainingBridge` 等核心 API 无需 PyTorch 即可导入；torch 相关符号按需懒加载。
+
+</details>
+
 ## 接入自己的训练循环
 
 WeTrain 是面向 Agent 的训练控制平面。使用 [Bridge](docs/integration-guide.md) 接入时，训练框架继续管理训练循环、优化器和检查点。
@@ -324,24 +353,6 @@ python arxiv_repro/reproduce.py cpu
 本机实验包含 19 个适配目标的契约检查、100 个 MCP 案例、ICVL 梯度测试、1,008 次双进程判定和 AdamW 故障注入。契约检查包含模拟客户端，12 个目标采用代理负载。原生训练引擎负责执行否决与恢复。双卡及 PyTRIO 训练需要单独配置，默认仅预览命令。
 
 离线复算与 CPU 实验无需 API 密钥。可选的腾讯云 LKEAP 示例从环境变量 `WETRAIN_LKEAP_API_KEY` 读取密钥，请勿将密钥写入源码。
-
-## 架构
-
-<details>
-<summary>查看组件关系</summary>
-
-```text
-Experiment / TorchExperiment / GenericTrainingBridge
-    -> Runtime state, graph, memory, checkpoints, artifacts
-        -> AgentOrchestrator
-            -> RuntimeBlackboard + coordination strategy
-                -> MutationHandler / RuntimeMutationProvider
-                    -> backend mutation, governed state transition
-```
-
-Agent 不会拿到完整 `Runtime`。决策阶段读取隔离状态快照，执行阶段严格通过受治理的 `MutationProvider` 写回。`Experiment`、`Goal`、`GenericTrainingBridge` 等核心 API 无需 PyTorch 即可导入；torch 相关符号按需懒加载。
-
-</details>
 
 ## 安装
 
