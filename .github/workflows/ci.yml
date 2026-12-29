@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Lint (ruff)
+        run: python -m ruff check src
+
+      - name: Type check (mypy)
+        run: python -m mypy src --python-version ${{ matrix.python-version }}
+
+      - name: Run tests
+        run: python -m pytest -q --benchmark-disable
+
+      - name: Check docs are in sync
+        run: python scripts/sync_docs.py --check
+
+      - name: Verify foreign trainer endpoints
+        run: python scripts/verify_foreign_trainers.py
+
+  lightning-cpu:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install WeTrain, CPU PyTorch and Lightning integration
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[lightning]"
+      - name: Verify real PyTorch Lightning control
+        run: python -m pytest -q tests/integration/test_lightning_control_e2e.py
+
+  huggingface-cpu:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install WeTrain, CPU PyTorch and Hugging Face integration
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[huggingface]"
+      - name: Verify real Hugging Face Trainer control
+        run: |
+          python -m pytest -q \
+            tests/unit/test_hf_trainer_control_plane.py \
+            tests/integration/test_hf_trainer_distributed_control.py \
+            tests/integration/test_hf_trainer_data_weight_binding.py \
+            tests/integration/test_foreign_framework_e2e.py \
+            -k "hf_trainer or hf_validation or hf_native"
+
+  jax-keras-optax:
+    runs-on: ubuntu-latest
+    env:
+      JAX_PLATFORMS: cpu
+      KERAS_BACKEND: jax
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional JAX, Optax and Keras backends
+        run: python -m pip install -e ".[dev,jax,keras]" numpy
+      - name: Verify real JIT and Keras training control
+        run: |
+          python -m pytest -q \
+            tests/unit/test_optax_adapter.py tests/integration/test_optax_training.py \
+            tests/unit/test_keras_adapter.py tests/integration/test_keras_control_e2e.py
+          python examples/keras_wetrain_demo.py --real --root /tmp/wetrain-keras-jax-ci
+
+  keras-torch:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      KERAS_BACKEND: torch
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional Keras and CPU Torch backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,keras]" numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify real Keras training control
+        run: |
+          python -m pytest -q tests/unit/test_keras_adapter.py tests/integration/test_keras_control_e2e.py
+          python examples/keras_wetrain_demo.py --real --root /tmp/wetrain-keras-ci
+
+  keras-tensorflow:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      KERAS_BACKEND: tensorflow
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      TF_NUM_INTRAOP_THREADS: "1"
+      TF_NUM_INTEROP_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional Keras and CPU TensorFlow backend
+        run: python -m pip install -e ".[dev,keras]" numpy tensorflow-cpu==2.20.0
+      - name: Verify real Keras training control
+        run: |
+          python -m pytest -q tests/unit/test_keras_adapter.py tests/integration/test_keras_control_e2e.py
+          python examples/keras_wetrain_demo.py --real --root /tmp/wetrain-keras-tensorflow-ci

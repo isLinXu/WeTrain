@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 366" width="960" height="366">
+<title>AdamW weight after a corrupted label at step 8</title>
+<style>@media (prefers-color-scheme: dark) {
+[fill="#f7f9fc"]{fill:#161f2e}
+[fill="#132a45"]{fill:#f0f6fc}
+[fill="#475569"]{fill:#cad5e2}
+[fill="#007368"]{fill:#5fe4cb}
+[stroke="#007368"]{stroke:#5fe4cb}
+[fill="#b03830"]{fill:#ffa59b}
+[stroke="#b03830"]{stroke:#ffa59b}
+[fill="#7054b3"]{fill:#cbb3ff}
+[stroke="#7054b3"]{stroke:#cbb3ff}
+[fill="#a84817"]{fill:#ffb87b}
+[stroke="#a84817"]{stroke:#ffb87b}
+[stroke="#708299"]{stroke:#9dacc1}
+[stroke="#d9e0eb"]{stroke:#36465c}
+}</style>
+<rect width="960" height="366" rx="12" fill="#f7f9fc"/>
+<g font-family="Arial, sans-serif" font-size="16" fill="#475569">
+<text x="28" y="34" fill="#132a45" font-size="20" font-weight="bold">Model weight</text>
+<path d="M64 305 H688" stroke="#d9e0eb" stroke-dasharray="5 4"/>
+<text x="48" y="310" text-anchor="end">0</text>
+<path d="M64 246.0 H688" stroke="#d9e0eb" stroke-dasharray="5 4"/>
+<text x="48" y="251.0" text-anchor="end">0.5</text>
+<path d="M64 187 H688" stroke="#d9e0eb" stroke-dasharray="5 4"/>
+<text x="48" y="192" text-anchor="end">1</text>
+<path d="M64 128.0 H688" stroke="#d9e0eb" stroke-dasharray="5 4"/>
+<text x="48" y="133.0" text-anchor="end">1.5</text>
+<path d="M64 69 H688" stroke="#708299" stroke-dasharray="5 4"/>
+<text x="48" y="74" text-anchor="end">2</text>
+<text x="64.0" y="334" text-anchor="middle">0</text>
+<text x="168.0" y="334" text-anchor="middle">4</text>
+<text x="272.0" y="334" text-anchor="middle">8</text>
+<text x="376.0" y="334" text-anchor="middle">12</text>
+<text x="480.0" y="334" text-anchor="middle">16</text>
+<text x="584.0" y="334" text-anchor="middle">20</text>
+<text x="688.0" y="334" text-anchor="middle">24</text>
+<text x="715" y="334">Training step</text>
+<text x="715" y="73">Target = 2</text>
+<path d="M272.0 48 V305" stroke="#a84817" stroke-dasharray="4 4"/>
+<text x="272.0" y="34" text-anchor="middle" fill="#a84817">Bad label</text>
+<polyline points="64.0,305.00 90.0,293.20 116.0,281.43 142.0,269.71 168.0,258.05 194.0,246.47 220.0,234.98 246.0,223.61 272.0,228.62 298.0,232.92 324.0,236.60 350.0,239.75 376.0,242.42 402.0,244.66 428.0,246.52 454.0,248.04 480.0,249.25 506.0,250.18 532.0,250.84 558.0,251.27 584.0,251.49 610.0,251.50 636.0,251.34 662.0,251.00 688.0,250.51" stroke="#b03830" fill="none" stroke-width="3.5"/>
+<circle cx="688" cy="250.51279861289754" r="3" fill="#b03830"/>
+<path d="M693 250.51279861289754 L711 280" stroke="#b03830" fill="none"/>
+<text x="719" y="285" fill="#b03830" font-weight="bold">No protection  0.4618</text>
+<polyline points="64.0,305.00 90.0,293.20 116.0,281.43 142.0,269.71 168.0,258.05 194.0,246.47 220.0,234.98 246.0,223.61 272.0,223.61 298.0,227.92 324.0,231.62 350.0,234.78 376.0,237.47 402.0,239.74 428.0,241.63 454.0,243.18 480.0,244.42 506.0,245.38 532.0,246.08 558.0,246.55 584.0,246.80 610.0,246.86 636.0,246.73 662.0,246.44 688.0,246.00" stroke="#7054b3" fill="none" stroke-width="3.5"/>
+<circle cx="688" cy="245.9980367752359" r="3" fill="#7054b3"/>
+<path d="M693 245.9980367752359 L711 211" stroke="#7054b3" fill="none"/>
+<text x="719" y="216" fill="#7054b3" font-weight="bold">Weights only  0.5000</text>
+<polyline points="64.0,305.00 90.0,293.20 116.0,281.43 142.0,269.71 168.0,258.05 194.0,246.47 220.0,234.98 246.0,223.61 272.0,223.61 298.0,212.38 324.0,201.31 350.0,190.41 376.0,179.73 402.0,169.27 428.0,159.07 454.0,149.15 480.0,139.55 506.0,130.28 532.0,121.37 558.0,112.85 584.0,104.75 610.0,97.08 636.0,89.87 662.0,83.14 688.0,76.90" stroke="#007368" fill="none" stroke-width="3.5"/>
+<circle cx="688" cy="76.90319091667965" r="3" fill="#007368"/>
+<path d="M693 76.90319091667965 L711 105" stroke="#007368" fill="none"/>
+<text x="719" y="110" fill="#007368" font-weight="bold">WeTrain veto  1.9330</text>
+</g></svg>

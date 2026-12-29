@@ -1,0 +1,123 @@
+{
+  "min_matches": 5,
+  "seeds": [
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "critic_calibration": {
+    "calibrated_2fold": {
+      "val_brier_mean": 0.2758,
+      "val_sep_mean": 0.2127,
+      "alpha_mean": 0.0,
+      "activated_seeds": 0
+    },
+    "uncond_k0": {
+      "val_brier_mean": 0.2681,
+      "val_sep_mean": 0.1968
+    },
+    "corrupted_flipped": {
+      "val_brier_mean": 0.5272,
+      "val_sep_mean": -0.2194,
+      "gated_alpha_mean": 0.0,
+      "blocked_seeds": 5
+    },
+    "counterfactual_error_loc_pm1_acc_pct": 40.42
+  },
+  "eval_pass_rate_pct": {
+    "grpo": {
+      "mean": 57.81,
+      "std": 6.81
+    },
+    "dr_grpo": {
+      "mean": 55.31,
+      "std": 12.03
+    },
+    "icvl_uncond_k0": {
+      "mean": 57.5,
+      "std": 13.86
+    },
+    "wetrain_icvl_active": {
+      "mean": 58.12,
+      "std": 13.04
+    },
+    "icvl_corrupted_ungated": {
+      "mean": 50.0,
+      "std": 9.04
+    },
+    "wetrain_corrupted_gated": {
+      "mean": 58.12,
+      "std": 13.04
+    }
+  },
+  "eval_bit_acc_pct": {
+    "grpo": {
+      "mean": 59.61,
+      "std": 2.22
+    },
+    "dr_grpo": {
+      "mean": 58.87,
+      "std": 3.91
+    },
+    "icvl_uncond_k0": {
+      "mean": 59.18,
+      "std": 6.03
+    },
+    "wetrain_icvl_active": {
+      "mean": 59.92,
+      "std": 3.98
+    },
+    "icvl_corrupted_ungated": {
+      "mean": 55.9,
+      "std": 3.09
+    },
+    "wetrain_corrupted_gated": {
+      "mean": 59.92,
+      "std": 3.98
+    }
+  },
+  "paired_active_vs": {
+    "grpo": {
+      "mean_diff": 0.3125,
+      "ci95": [
+        -5.625,
+        6.25
+      ],
+      "exact_perm_p": 1.0
+    },
+    "dr_grpo": {
+      "mean_diff": 2.8125,
+      "ci95": [
+        -0.3125,
+        6.25
+      ],
+      "exact_perm_p": 0.3125
+    },
+    "icvl_uncond_k0": {
+      "mean_diff": 0.625,
+      "ci95": [
+        -15.3125,
+        13.4375
+      ],
+      "exact_perm_p": 0.9375
+    },
+    "icvl_corrupted_ungated": {
+      "mean_diff": 8.125,
+      "ci95": [
+        1.25,
+        15.0
+      ],
+      "exact_perm_p": 0.125
+    }
+  },
+  "paired_bad_gated_vs_ungated": {
+    "mean_diff": 8.125,
+    "ci95": [
+      1.25,
+      15.0
+    ],
+    "exact_perm_p": 0.125
+  }
+}

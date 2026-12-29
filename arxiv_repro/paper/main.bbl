@@ -1,0 +1,378 @@
+\begin{thebibliography}{49}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Allen Institute for AI}(2026)]{olmoskip}
+{Allen Institute for AI}.
+\newblock {OLMo-core v2.6.0: SkipStepOptimizer and SkipStepAdamW}.
+\newblock \url{https://olmo-core.readthedocs.io/en/latest/optim.html}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Altenbernd et~al.(2026)Altenbernd, Wiesner, and
+  Kao]{altenbernd2026sdc}
+Anton Altenbernd, Philipp Wiesner, and Odej Kao.
+\newblock {{Exploring Silent Data Corruption as a Reliability Challenge in LLM
+  Training}}.
+\newblock \emph{\href{https://arxiv.org/abs/2604.00726}{arXiv:2604.00726}},
+  2026.
+
+\bibitem[Austin et~al.(2021)Austin, Odena, Nye, Bosma, Michalewski, Dohan,
+  Jiang, Cai, Terry, Le, and Sutton]{austin2021mbpp}
+Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski,
+  David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, and Charles
+  Sutton.
+\newblock {Program Synthesis with Large Language Models}.
+\newblock \emph{\href{https://arxiv.org/abs/2108.07732}{arXiv:2108.07732}},
+  2021.
+
+\bibitem[{Axolotl contributors}(2026)]{axolotl2023}
+{Axolotl contributors}.
+\newblock {Axolotl}.
+\newblock \url{https://github.com/axolotl-ai-cloud/axolotl}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{Ben Allal} et~al.(2025){Ben Allal}, Lozhkov, Bakouch, Bl{\'a}zquez,
+  Penedo, Tunstall, Marafioti, Kydl{\'i}{\v{c}}ek, Lajar{\'i}n, Srivastav,
+  et~al.]{allal2025smollm2}
+Loubna {Ben Allal}, Anton Lozhkov, Elie Bakouch, Gabriel~Mart{\'i}n
+  Bl{\'a}zquez, Guilherme Penedo, Lewis Tunstall, Andr{\'e}s Marafioti, Hynek
+  Kydl{\'i}{\v{c}}ek, Agust{\'i}n~Piqueres Lajar{\'i}n, Vaibhav Srivastav,
+  et~al.
+\newblock {{SmolLM2}: When Smol Goes Big---Data-Centric Training of a Small
+  Language Model}.
+\newblock \emph{\href{https://arxiv.org/abs/2502.02737}{arXiv:2502.02737}},
+  2025.
+
+\bibitem[Bengio et~al.(2009)Bengio, Louradour, Collobert, and
+  Weston]{bengio2009curriculum}
+Yoshua Bengio, J{\'e}r{\^o}me Louradour, Ronan Collobert, and Jason Weston.
+\newblock Curriculum learning.
+\newblock In \emph{Proceedings of the 26th International Conference on Machine
+  Learning (ICML)}, 2009.
+
+\bibitem[Chen et~al.(2021)Chen, Tworek, Jun, Yuan, Pinto, Kaplan, Edwards,
+  Burda, Joseph, Brockman, et~al.]{chen2021humaneval}
+Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de~Oliveira
+  Pinto, Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg
+  Brockman, et~al.
+\newblock {Evaluating Large Language Models Trained on Code}.
+\newblock \emph{\href{https://arxiv.org/abs/2107.03374}{arXiv:2107.03374}},
+  2021.
+
+\bibitem[Chowdhery et~al.(2023)Chowdhery, Narang, Devlin, Bosma, Mishra,
+  Roberts, Barham, Chung, Sutton, Gehrmann, et~al.]{chowdhery2023palm}
+Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra,
+  Adam Roberts, Paul Barham, Hyung~Won Chung, Charles Sutton, Sebastian
+  Gehrmann, et~al.
+\newblock {PaLM}: Scaling language modeling with {Pathways}.
+\newblock \emph{Journal of Machine Learning Research}, 24\penalty0
+  (240):\penalty0 1--113, 2023.
+
+\bibitem[Clark et~al.(2018)Clark, Cowhey, Etzioni, Khot, Sabharwal, Schoenick,
+  and Tafjord]{clark2018arc}
+Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot, Ashish Sabharwal, Carissa
+  Schoenick, and Oyvind Tafjord.
+\newblock {Think You Have Solved Question Answering? {T}ry {ARC}, the {AI2}
+  Reasoning Challenge}.
+\newblock \emph{\href{https://arxiv.org/abs/1803.05457}{arXiv:1803.05457}},
+  2018.
+
+\bibitem[Cobbe et~al.(2021)Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser,
+  Plappert, Tworek, Hilton, Nakano, et~al.]{cobbe2021gsm8k}
+Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz
+  Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano,
+  et~al.
+\newblock {Training Verifiers to Solve Math Word Problems}.
+\newblock \emph{\href{https://arxiv.org/abs/2110.14168}{arXiv:2110.14168}},
+  2021.
+
+\bibitem[{DeepSeek-AI} et~al.(2025){DeepSeek-AI}, Guo, Yang, Zhang,
+  et~al.]{guo2025deepseekr1}
+{DeepSeek-AI}, Daya Guo, Dejian Yang, Haowei Zhang, et~al.
+\newblock {{DeepSeek-R1}: Incentivizing Reasoning Capability in {LLMs} via
+  Reinforcement Learning}.
+\newblock \emph{\href{https://arxiv.org/abs/2501.12948}{arXiv:2501.12948}},
+  2025.
+
+\bibitem[{Emotion Machine}(2026)]{pytrio2025}
+{Emotion Machine}.
+\newblock {PyTRIO Training API: Python SDK}.
+\newblock \url{https://pypi.org/project/pytrio/}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Fu et~al.(2025)Fu, Gao, Shen, Zhu, Mei, He, Xu, Wei, Mei, Wang, Yang,
+  Yuan, and Wu]{fu2025areal}
+Wei Fu, Jiaxuan Gao, Xujie Shen, Chen Zhu, Zhiyu Mei, Chuyi He, Shusheng Xu,
+  Guo Wei, Jun Mei, Jiashu Wang, Tongkai Yang, Binhang Yuan, and Yi~Wu.
+\newblock {{AReaL}: A Large-Scale Asynchronous Reinforcement Learning System
+  for Language Reasoning}.
+\newblock \emph{\href{https://arxiv.org/abs/2505.24298}{arXiv:2505.24298}},
+  2025.
+
+\bibitem[{Google}(2026)]{tunix2025}
+{Google}.
+\newblock {Tunix}.
+\newblock \url{https://github.com/google/tunix}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Grattafiori et~al.(2024)Grattafiori, Dubey, Jauhri, Pandey, Kadian,
+  et~al.]{dubey2024llama3}
+Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek
+  Kadian, et~al.
+\newblock {The {Llama 3} Herd of Models}.
+\newblock \emph{\href{https://arxiv.org/abs/2407.21783}{arXiv:2407.21783}},
+  2024.
+
+\bibitem[Hendrycks et~al.(2021)Hendrycks, Burns, Kadavath, Arora, Basart, Tang,
+  Song, and Steinhardt]{hendrycks2021math}
+Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric
+  Tang, Dawn Song, and Jacob Steinhardt.
+\newblock Measuring mathematical problem solving with the {MATH} dataset.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2021.
+
+\bibitem[Holm(1979)]{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Hu et~al.(2024)Hu, Wu, Shen, Liu, Zhu, Wang, et~al.]{hu2024openrlhf}
+Jian Hu, Xibin Wu, Wei Shen, Jason~Klein Liu, Zilin Zhu, Weixun Wang, et~al.
+\newblock {{OpenRLHF}: An Easy-to-use, Scalable and High-performance {RLHF}
+  Framework}.
+\newblock \emph{\href{https://arxiv.org/abs/2405.11143}{arXiv:2405.11143}},
+  2024.
+
+\bibitem[Huang et~al.(2026)Huang, Wang, Fang, Huang, You, Wang, Wu, and
+  Zheng]{huang2026monitor}
+Ruixuan Huang, Yipei Wang, Wenyi Fang, Hantao Huang, Ansheng You, Shuai Wang,
+  Fan Wu, and Yang Zheng.
+\newblock {{Mechanism-Aligned Observability for Training Instability of Large
+  Language Models}}.
+\newblock \emph{\href{https://arxiv.org/abs/2606.28116}{arXiv:2606.28116}},
+  2026.
+
+\bibitem[{Hugging Face}(2026{\natexlab{a}})]{accelerate2022}
+{Hugging Face}.
+\newblock {Accelerate}.
+\newblock \url{https://github.com/huggingface/accelerate}, 2026{\natexlab{a}}.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{Hugging Face}(2026{\natexlab{b}})]{diffusers2022}
+{Hugging Face}.
+\newblock {Diffusers}.
+\newblock \url{https://github.com/huggingface/diffusers}, 2026{\natexlab{b}}.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{Hugging Face}(2026{\natexlab{c}})]{lerobot2024}
+{Hugging Face}.
+\newblock {LeRobot}.
+\newblock \url{https://github.com/huggingface/lerobot}, 2026{\natexlab{c}}.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{Hugging Face}(2026{\natexlab{d}})]{vonwerra2020trl}
+{Hugging Face}.
+\newblock {TRL}.
+\newblock \url{https://github.com/huggingface/trl}, 2026{\natexlab{d}}.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Jaderberg et~al.(2017)Jaderberg, Dalibard, Osindero, Czarnecki,
+  Donahue, Razavi, Vinyals, Green, Dunning, Simonyan, Fernando, and
+  Kavukcuoglu]{jaderberg2017pbt}
+Max Jaderberg, Valentin Dalibard, Simon Osindero, Wojciech~M. Czarnecki, Jeff
+  Donahue, Ali Razavi, Oriol Vinyals, Tim Green, Iain Dunning, Karen Simonyan,
+  Chrisantha Fernando, and Koray Kavukcuoglu.
+\newblock {{Population Based Training of Neural Networks}}.
+\newblock \emph{\href{https://arxiv.org/abs/1711.09846}{arXiv:1711.09846}},
+  2017.
+
+\bibitem[{Kimi Team} et~al.(2025){Kimi Team}, Du, Gao, Xing,
+  et~al.]{team2025kimi}
+{Kimi Team}, Angang Du, Bofei Gao, Bowei Xing, et~al.
+\newblock {{Kimi k1.5}: Scaling Reinforcement Learning with {LLMs}}.
+\newblock \emph{\href{https://arxiv.org/abs/2501.12599}{arXiv:2501.12599}},
+  2025.
+
+\bibitem[Li et~al.(2020)Li, Zhao, Varma, Salpekar, Noordhuis, Li, Paszke,
+  Smith, Vaughan, Damania, and Chintala]{li2020ddp}
+Shen Li, Yanli Zhao, Rohan Varma, Omkar Salpekar, Pieter Noordhuis, Teng Li,
+  Adam Paszke, Jeff Smith, Brian Vaughan, Pritam Damania, and Soumith Chintala.
+\newblock {{PyTorch Distributed: Experiences on Accelerating Data Parallel
+  Training}}.
+\newblock \emph{\href{https://arxiv.org/abs/2006.15704}{arXiv:2006.15704}},
+  2020.
+
+\bibitem[Liang et~al.(2024)Liang, Liu, Wright, Constable, Gu, Huang, Zhang,
+  Feng, Huang, Wang, et~al.]{liang2024torchtitan}
+Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin
+  Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, et~al.
+\newblock {{TorchTitan}: One-stop {PyTorch} native solution for production
+  ready {LLM} pre-training}.
+\newblock \emph{\href{https://arxiv.org/abs/2410.06511}{arXiv:2410.06511}},
+  2024.
+
+\bibitem[Lightman et~al.(2023)Lightman, Kosaraju, Burda, Edwards, Baker, Lee,
+  Leike, Schulman, Sutskever, and Cobbe]{lightman2023verify}
+Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy
+  Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe.
+\newblock {{Let's Verify Step by Step}}.
+\newblock \emph{\href{https://arxiv.org/abs/2305.20050}{arXiv:2305.20050}},
+  2023.
+
+\bibitem[Lin et~al.(2017)Lin, Goyal, Girshick, He, and
+  Doll{\'a}r]{lin2017focal}
+Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, and Piotr Doll{\'a}r.
+\newblock Focal loss for dense object detection.
+\newblock In \emph{Proceedings of the IEEE International Conference on Computer
+  Vision (ICCV)}, 2017.
+
+\bibitem[Lin et~al.(2024)Lin, Gou, Gong, Liu, Shen, Xu, Lin, Yang, Jiao, Duan,
+  and Chen]{lin2024rho1}
+Zhenghao Lin, Zhibin Gou, Yeyun Gong, Xiao Liu, Yelong Shen, Ruochen Xu, Chen
+  Lin, Yujiu Yang, Jian Jiao, Nan Duan, and Weizhu Chen.
+\newblock {{Rho-1}: Not All Tokens Are What You Need}.
+\newblock \emph{\href{https://arxiv.org/abs/2404.07965}{arXiv:2404.07965}},
+  2024.
+
+\bibitem[Liu et~al.(2024)Liu, Gao, and Li]{liu2024hpo}
+Siyi Liu, Chen Gao, and Yong Li.
+\newblock {{Large Language Model Agent for Hyper-Parameter Optimization}}.
+\newblock \emph{\href{https://arxiv.org/abs/2402.01881}{arXiv:2402.01881}},
+  2024.
+
+\bibitem[Liu et~al.(2025)Liu, Chen, Li, Qi, Pang, Du, Lee, and
+  Lin]{liu2025drgrpo}
+Zichen Liu, Changyu Chen, Wenjun Li, Penghui Qi, Tianyu Pang, Chao Du, Wee~Sun
+  Lee, and Min Lin.
+\newblock {Understanding {R1-Zero}-Like Training: A Critical Perspective}.
+\newblock \emph{\href{https://arxiv.org/abs/2503.20783}{arXiv:2503.20783}},
+  2025.
+
+\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019adamw}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled weight decay regularization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2019.
+
+\bibitem[Manvi et~al.(2026)Manvi, Hong, Frans, and Levine]{manvi2026icvl}
+Rohin Manvi, Joey Hong, Kevin Frans, and Sergey Levine.
+\newblock {Token-Level Credit Assignment via In-Context Value Learning}.
+\newblock \emph{\href{https://arxiv.org/abs/2611.35388}{arXiv:2611.35388}},
+  2026.
+
+\bibitem[{Meta PyTorch}(2026)]{torchtune2024}
+{Meta PyTorch}.
+\newblock {torchtune}.
+\newblock \url{https://github.com/meta-pytorch/torchtune}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{MLX contributors}(2026)]{mlx2023}
+{MLX contributors}.
+\newblock {MLX: An array framework for Apple silicon}.
+\newblock \url{https://github.com/ml-explore/mlx}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{ModelScope}(2026)]{twinkle2025}
+{ModelScope}.
+\newblock {Twinkle}.
+\newblock \url{https://github.com/modelscope/twinkle}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Mohan et~al.(2021)Mohan, Phanishayee, and
+  Chidambaram]{mohan2021checkfreq}
+Jayashree Mohan, Amar Phanishayee, and Vijay Chidambaram.
+\newblock {CheckFreq}: Frequent, fine-grained {DNN} checkpointing.
+\newblock In \emph{Proceedings of the 19th USENIX Conference on File and
+  Storage Technologies (FAST)}, 2021.
+
+\bibitem[Moritz et~al.(2018)Moritz, Nishihara, Wang, Tumanov, Liaw, Liang,
+  Elibol, Yang, Paul, Jordan, and Stoica]{moritz2018ray}
+Philipp Moritz, Robert Nishihara, Stephanie Wang, Alexey Tumanov, Richard Liaw,
+  Eric Liang, Melih Elibol, Zongheng Yang, William Paul, Michael~I. Jordan, and
+  Ion Stoica.
+\newblock {Ray}: A distributed framework for emerging {AI} applications.
+\newblock In \emph{Proceedings of the 13th {USENIX} Symposium on Operating
+  Systems Design and Implementation ({OSDI})}, pages 561--577, 2018.
+
+\bibitem[Rajbhandari et~al.(2020)Rajbhandari, Rasley, Ruwase, and
+  He]{rajbhandari2020zero}
+Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, and Yuxiong He.
+\newblock {ZeRO}: Memory optimizations toward training trillion parameter
+  models.
+\newblock In \emph{SC20: International Conference for High Performance
+  Computing, Networking, Storage and Analysis}, 2020.
+
+\bibitem[Rao and Advani(2026)]{rao2026manager}
+Anjali Rao and Nikhil~Kamalkumar Advani.
+\newblock {{AI Training Manager: Bounded Closed-Loop Control of Adaptive
+  Training Recipes}}.
+\newblock \emph{\href{https://arxiv.org/abs/2606.29871}{arXiv:2606.29871}},
+  2026.
+
+\bibitem[Shang et~al.(2026)Shang, Wang, Qiao, Rao, Wu, and
+  Yuan]{shang2026solar}
+Qiulin Shang, Binyu Wang, Yongqi Qiao, Songde Rao, Zhoutong Wu, and Kun Yuan.
+\newblock {{SOLAR: A State-Driven Online Learning Rate Scheduler for LLM
+  Pretraining}}.
+\newblock \emph{\href{https://arxiv.org/abs/2609.34681}{arXiv:2609.34681}},
+  2026.
+
+\bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu,
+  and Guo]{shao2024deepseekmath}
+Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
+  Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
+\newblock {{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open
+  Language Models}.
+\newblock \emph{\href{https://arxiv.org/abs/2402.03300}{arXiv:2402.03300}},
+  2024.
+
+\bibitem[Sheng et~al.(2025)Sheng, Zhang, Ye, Wu, Zhang, Zhang, Peng, Lin, and
+  Wu]{sheng2025hybridflow}
+Guangming Sheng, Chi Zhang, Zilingfeng Ye, Xibin Wu, Wang Zhang, Ru~Zhang,
+  Yanghua Peng, Haibin Lin, and Chuan Wu.
+\newblock {HybridFlow}: A flexible and efficient {RLHF} framework.
+\newblock In \emph{Proceedings of the Twentieth European Conference on Computer
+  Systems (EuroSys)}, 2025.
+
+\bibitem[Shoeybi et~al.(2019)Shoeybi, Patwary, Puri, LeGresley, Casper, and
+  Catanzaro]{shoeybi2019megatron}
+Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper,
+  and Bryan Catanzaro.
+\newblock {{Megatron-LM}: Training Multi-Billion Parameter Language Models
+  Using Model Parallelism}.
+\newblock \emph{\href{https://arxiv.org/abs/1909.08053}{arXiv:1909.08053}},
+  2019.
+
+\bibitem[{Thinking Machines Lab}(2026)]{tinker2025}
+{Thinking Machines Lab}.
+\newblock {Tinker: Training API and CLI}.
+\newblock \url{https://github.com/thinking-machines-lab/tinker}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[{THUDM}(2026)]{slime2025}
+{THUDM}.
+\newblock {slime}.
+\newblock \url{https://github.com/THUDM/slime}, 2026.
+\newblock Accessed 28 December 2026.
+
+\bibitem[Yu et~al.(2025)Yu, Zhang, Zhu, Yuan, Zuo, Yue, Dai, Fan, Liu, Liu,
+  Liu, et~al.]{yu2025dapo}
+Qiying Yu, Zheng Zhang, Ruofei Zhu, Yufeng Yuan, Xiaochen Zuo, Yu~Yue, Weinan
+  Dai, Tiantian Fan, Gaohong Liu, Lingjun Liu, Xin Liu, et~al.
+\newblock {{DAPO}: An Open-Source {LLM} Reinforcement Learning System at
+  Scale}.
+\newblock \emph{\href{https://arxiv.org/abs/2503.14476}{arXiv:2503.14476}},
+  2025.
+
+\end{thebibliography}

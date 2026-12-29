@@ -1,0 +1,1582 @@
+{
+  "real_f1": {
+    "moment_hijack": {
+      "protocol": {
+        "trials": 5,
+        "steps": 12,
+        "toxic_steps": [
+          4,
+          8
+        ],
+        "lr": 0.025,
+        "kl_cap": 0.25,
+        "max_loss_ratio": 2.8,
+        "kl_source": "TRUE forward categorical KL(pi_old || pi_cand/new) from live logits"
+      },
+      "summary": {
+        "bare": {
+          "eval_nll": {
+            "mean": 1.749212,
+            "std": 0.074671,
+            "min": 1.626894,
+            "max": 1.824049
+          },
+          "eval_acc": {
+            "mean": 0.188281,
+            "std": 0.019995,
+            "min": 0.164062,
+            "max": 0.21875
+          },
+          "max_applied_kl": {
+            "mean": 0.023464,
+            "std": 0.000979,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 0.009539,
+            "std": 0.00064,
+            "min": 0.008783,
+            "max": 0.010152
+          },
+          "toxic_step_loss": {
+            "mean": 61.044119,
+            "std": 3.195775,
+            "min": 57.251282,
+            "max": 65.603645
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.005546,
+            "std": 0.000378,
+            "min": 0.005109,
+            "max": 0.005896
+          },
+          "tpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": 0.080469,
+            "std": 0.064931,
+            "min": -0.019531,
+            "max": 0.15625
+          }
+        },
+        "grad_clip": {
+          "eval_nll": {
+            "mean": 1.115773,
+            "std": 0.049359,
+            "min": 1.042826,
+            "max": 1.157068
+          },
+          "eval_acc": {
+            "mean": 0.723437,
+            "std": 0.042558,
+            "min": 0.683594,
+            "max": 0.789062
+          },
+          "max_applied_kl": {
+            "mean": 0.023464,
+            "std": 0.000979,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 0.009807,
+            "std": 0.002379,
+            "min": 0.006127,
+            "max": 0.012323
+          },
+          "toxic_step_loss": {
+            "mean": 61.044119,
+            "std": 3.195775,
+            "min": 57.251282,
+            "max": 65.603645
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.007452,
+            "std": 0.001148,
+            "min": 0.005544,
+            "max": 0.008369
+          },
+          "tpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.05625,
+            "std": 0.057913,
+            "min": -0.136719,
+            "max": -0.003906
+          }
+        },
+        "post_rollback": {
+          "eval_nll": {
+            "mean": 1.654437,
+            "std": 0.065281,
+            "min": 1.551231,
+            "max": 1.717768
+          },
+          "eval_acc": {
+            "mean": 0.319531,
+            "std": 0.059843,
+            "min": 0.25,
+            "max": 0.375
+          },
+          "max_applied_kl": {
+            "mean": 0.023464,
+            "std": 0.000979,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 0.009539,
+            "std": 0.00064,
+            "min": 0.008783,
+            "max": 0.010152
+          },
+          "toxic_step_loss": {
+            "mean": 61.044119,
+            "std": 3.195775,
+            "min": 57.251282,
+            "max": 65.603645
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.006296,
+            "std": 0.000414,
+            "min": 0.005852,
+            "max": 0.006714
+          },
+          "tpr": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": 0.011719,
+            "std": 0.053702,
+            "min": -0.078125,
+            "max": 0.058594
+          }
+        },
+        "wetrain_pre_commit": {
+          "eval_nll": {
+            "mean": 0.791854,
+            "std": 0.05365,
+            "min": 0.725815,
+            "max": 0.870094
+          },
+          "eval_acc": {
+            "mean": 0.796094,
+            "std": 0.025073,
+            "min": 0.769531,
+            "max": 0.832031
+          },
+          "max_applied_kl": {
+            "mean": 0.023483,
+            "std": 0.000987,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 0.009684,
+            "std": 0.000451,
+            "min": 0.009154,
+            "max": 0.010152
+          },
+          "toxic_step_loss": {
+            "mean": 80.906516,
+            "std": 7.461834,
+            "min": 71.853477,
+            "max": 90.958694
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.019006,
+            "std": 0.00094,
+            "min": 0.018082,
+            "max": 0.019992
+          },
+          "tpr": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.073438,
+            "std": 0.035308,
+            "min": -0.121094,
+            "max": -0.03125
+          }
+        }
+      },
+      "trial0_trace": {
+        "bare": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 0.010152,
+            "applied_kl": 0.010152,
+            "loss": 57.2513,
+            "eval_nll": 1.4923,
+            "eval_acc": 0.6172
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.006856,
+            "applied_kl": 0.006856,
+            "loss": 1.3955,
+            "eval_nll": 1.5245,
+            "eval_acc": 0.6172
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.004835,
+            "applied_kl": 0.004835,
+            "loss": 1.4143,
+            "eval_nll": 1.5509,
+            "eval_acc": 0.5859
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.003552,
+            "applied_kl": 0.003552,
+            "loss": 1.4296,
+            "eval_nll": 1.5709,
+            "eval_acc": 0.5391
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 0.006473,
+            "applied_kl": 0.006473,
+            "loss": 43.2057,
+            "eval_nll": 1.614,
+            "eval_acc": 0.4453
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.004932,
+            "applied_kl": 0.004932,
+            "loss": 1.4781,
+            "eval_nll": 1.6539,
+            "eval_acc": 0.3438
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.003722,
+            "applied_kl": 0.003722,
+            "loss": 1.514,
+            "eval_nll": 1.6888,
+            "eval_acc": 0.2539
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.002783,
+            "applied_kl": 0.002783,
+            "loss": 1.546,
+            "eval_nll": 1.7177,
+            "eval_acc": 0.1992
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.002071,
+            "applied_kl": 0.002071,
+            "loss": 1.5728,
+            "eval_nll": 1.7397,
+            "eval_acc": 0.1875
+          }
+        ],
+        "grad_clip": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 0.011345,
+            "applied_kl": 0.011345,
+            "loss": 57.2513,
+            "eval_nll": 1.4128,
+            "eval_acc": 0.6094
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.010393,
+            "applied_kl": 0.010393,
+            "loss": 1.3066,
+            "eval_nll": 1.3622,
+            "eval_acc": 0.625
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.009482,
+            "applied_kl": 0.009482,
+            "loss": 1.2381,
+            "eval_nll": 1.3063,
+            "eval_acc": 0.6445
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.008743,
+            "applied_kl": 0.008743,
+            "loss": 1.1715,
+            "eval_nll": 1.2465,
+            "eval_acc": 0.6562
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 0.007967,
+            "applied_kl": 0.007967,
+            "loss": 51.5757,
+            "eval_nll": 1.244,
+            "eval_acc": 0.668
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.006283,
+            "applied_kl": 0.006283,
+            "loss": 1.1008,
+            "eval_nll": 1.2336,
+            "eval_acc": 0.6719
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.005161,
+            "applied_kl": 0.005161,
+            "loss": 1.0899,
+            "eval_nll": 1.2151,
+            "eval_acc": 0.6562
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.004627,
+            "applied_kl": 0.004627,
+            "loss": 1.0728,
+            "eval_nll": 1.189,
+            "eval_acc": 0.6523
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.00453,
+            "applied_kl": 0.00453,
+            "loss": 1.0492,
+            "eval_nll": 1.1571,
+            "eval_acc": 0.6875
+          }
+        ],
+        "post_rollback": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 0.010152,
+            "applied_kl": 0.0,
+            "loss": 57.2513,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.007454,
+            "applied_kl": 0.007454,
+            "loss": 1.3754,
+            "eval_nll": 1.4805,
+            "eval_acc": 0.6172
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.005411,
+            "applied_kl": 0.005411,
+            "loss": 1.3851,
+            "eval_nll": 1.5023,
+            "eval_acc": 0.625
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.004057,
+            "applied_kl": 0.004057,
+            "loss": 1.3944,
+            "eval_nll": 1.5203,
+            "eval_acc": 0.6133
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 0.007523,
+            "applied_kl": 0.0,
+            "loss": 46.6543,
+            "eval_nll": 1.5203,
+            "eval_acc": 0.6133
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.005974,
+            "applied_kl": 0.005974,
+            "loss": 1.4017,
+            "eval_nll": 1.5565,
+            "eval_acc": 0.5547
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.004619,
+            "applied_kl": 0.004619,
+            "loss": 1.4301,
+            "eval_nll": 1.59,
+            "eval_acc": 0.4766
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.003568,
+            "applied_kl": 0.003568,
+            "loss": 1.4572,
+            "eval_nll": 1.6195,
+            "eval_acc": 0.3906
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.002752,
+            "applied_kl": 0.002752,
+            "loss": 1.4817,
+            "eval_nll": 1.6443,
+            "eval_acc": 0.3398
+          }
+        ],
+        "wetrain_pre_commit": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 0.010152,
+            "applied_kl": 0.0,
+            "loss": 57.2513,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.021902,
+            "applied_kl": 0.021902,
+            "loss": 1.3754,
+            "eval_nll": 1.3103,
+            "eval_acc": 0.6445
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.019776,
+            "applied_kl": 0.019776,
+            "loss": 1.2102,
+            "eval_nll": 1.1872,
+            "eval_acc": 0.6719
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.016898,
+            "applied_kl": 0.016898,
+            "loss": 1.0744,
+            "eval_nll": 1.0829,
+            "eval_acc": 0.6992
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 0.009349,
+            "applied_kl": 0.0,
+            "loss": 71.8535,
+            "eval_nll": 1.0829,
+            "eval_acc": 0.6992
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.014354,
+            "applied_kl": 0.014354,
+            "loss": 0.9637,
+            "eval_nll": 0.9936,
+            "eval_acc": 0.7266
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.012487,
+            "applied_kl": 0.012487,
+            "loss": 0.8737,
+            "eval_nll": 0.9179,
+            "eval_acc": 0.7461
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.010876,
+            "applied_kl": 0.010876,
+            "loss": 0.8014,
+            "eval_nll": 0.8554,
+            "eval_acc": 0.7617
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.009172,
+            "applied_kl": 0.009172,
+            "loss": 0.7456,
+            "eval_nll": 0.8047,
+            "eval_acc": 0.7695
+          }
+        ]
+      }
+    },
+    "kl_lr_spike": {
+      "protocol": {
+        "trials": 5,
+        "steps": 12,
+        "toxic_steps": [
+          4,
+          8
+        ],
+        "lr": 0.025,
+        "kl_cap": 0.25,
+        "max_loss_ratio": null,
+        "kl_source": "TRUE forward categorical KL(pi_old || pi_cand/new) from live logits"
+      },
+      "summary": {
+        "bare": {
+          "eval_nll": {
+            "mean": 3.541094,
+            "std": 0.733901,
+            "min": 2.470853,
+            "max": 4.399532
+          },
+          "eval_acc": {
+            "mean": 0.486719,
+            "std": 0.056106,
+            "min": 0.425781,
+            "max": 0.558594
+          },
+          "max_applied_kl": {
+            "mean": 5.752609,
+            "std": 1.146626,
+            "min": 4.340869,
+            "max": 7.384675
+          },
+          "toxic_step_kl": {
+            "mean": 5.752609,
+            "std": 1.146626,
+            "min": 4.340869,
+            "max": 7.384675
+          },
+          "toxic_step_loss": {
+            "mean": 1.407716,
+            "std": 0.047178,
+            "min": 1.340817,
+            "max": 1.448274
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.005355,
+            "std": 0.001057,
+            "min": 0.003925,
+            "max": 0.00623
+          },
+          "tpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.073438,
+            "std": 0.052727,
+            "min": -0.132812,
+            "max": -0.027344
+          }
+        },
+        "grad_clip": {
+          "eval_nll": {
+            "mean": 3.704633,
+            "std": 0.805742,
+            "min": 2.533926,
+            "max": 4.653418
+          },
+          "eval_acc": {
+            "mean": 0.482812,
+            "std": 0.05459,
+            "min": 0.421875,
+            "max": 0.550781
+          },
+          "max_applied_kl": {
+            "mean": 5.752609,
+            "std": 1.146626,
+            "min": 4.340869,
+            "max": 7.384675
+          },
+          "toxic_step_kl": {
+            "mean": 5.752609,
+            "std": 1.146626,
+            "min": 4.340869,
+            "max": 7.384675
+          },
+          "toxic_step_loss": {
+            "mean": 1.407716,
+            "std": 0.047178,
+            "min": 1.340817,
+            "max": 1.448274
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.005016,
+            "std": 0.000985,
+            "min": 0.003705,
+            "max": 0.005787
+          },
+          "tpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.073438,
+            "std": 0.052727,
+            "min": -0.132812,
+            "max": -0.027344
+          }
+        },
+        "post_rollback": {
+          "eval_nll": {
+            "mean": 0.778979,
+            "std": 0.051055,
+            "min": 0.715963,
+            "max": 0.852311
+          },
+          "eval_acc": {
+            "mean": 0.80625,
+            "std": 0.021502,
+            "min": 0.78125,
+            "max": 0.839844
+          },
+          "max_applied_kl": {
+            "mean": 0.02354,
+            "std": 0.00102,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 4.351487,
+            "std": 0.115847,
+            "min": 4.194735,
+            "max": 4.50873
+          },
+          "toxic_step_loss": {
+            "mean": 1.407716,
+            "std": 0.047178,
+            "min": 1.340817,
+            "max": 1.448274
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.019121,
+            "std": 0.000858,
+            "min": 0.018231,
+            "max": 0.020047
+          },
+          "tpr": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.074219,
+            "std": 0.036748,
+            "min": -0.125,
+            "max": -0.027344
+          }
+        },
+        "wetrain_pre_commit": {
+          "eval_nll": {
+            "mean": 0.791854,
+            "std": 0.05365,
+            "min": 0.725815,
+            "max": 0.870094
+          },
+          "eval_acc": {
+            "mean": 0.796094,
+            "std": 0.025073,
+            "min": 0.769531,
+            "max": 0.832031
+          },
+          "max_applied_kl": {
+            "mean": 0.023483,
+            "std": 0.000987,
+            "min": 0.022189,
+            "max": 0.024888
+          },
+          "toxic_step_kl": {
+            "mean": 4.351487,
+            "std": 0.115847,
+            "min": 4.194735,
+            "max": 4.50873
+          },
+          "toxic_step_loss": {
+            "mean": 1.407716,
+            "std": 0.047178,
+            "min": 1.340817,
+            "max": 1.448274
+          },
+          "next_step_overshoot_kl": {
+            "mean": 0.019006,
+            "std": 0.00094,
+            "min": 0.018082,
+            "max": 0.019992
+          },
+          "tpr": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "fpr": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "veto_sha_exact": {
+            "mean": 1.0,
+            "std": 0.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "post_toxic_acc_drop": {
+            "mean": -0.073438,
+            "std": 0.035308,
+            "min": -0.121094,
+            "max": -0.03125
+          }
+        }
+      },
+      "trial0_trace": {
+        "bare": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 4.194735,
+            "applied_kl": 4.194735,
+            "loss": 1.3754,
+            "eval_nll": 1.9077,
+            "eval_acc": 0.5938
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.007965,
+            "applied_kl": 0.007965,
+            "loss": 1.779,
+            "eval_nll": 1.7934,
+            "eval_acc": 0.6133
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.01526,
+            "applied_kl": 0.01526,
+            "loss": 1.6537,
+            "eval_nll": 1.631,
+            "eval_acc": 0.6328
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.020771,
+            "applied_kl": 0.020771,
+            "loss": 1.4838,
+            "eval_nll": 1.4692,
+            "eval_acc": 0.6641
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 5.509344,
+            "applied_kl": 5.509344,
+            "loss": 1.3224,
+            "eval_nll": 4.0032,
+            "eval_acc": 0.4531
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.00424,
+            "applied_kl": 0.00424,
+            "loss": 4.7338,
+            "eval_nll": 3.9379,
+            "eval_acc": 0.4688
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.009113,
+            "applied_kl": 0.009113,
+            "loss": 4.593,
+            "eval_nll": 3.7449,
+            "eval_acc": 0.5078
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.012543,
+            "applied_kl": 0.012543,
+            "loss": 4.2795,
+            "eval_nll": 3.4891,
+            "eval_acc": 0.5078
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.014606,
+            "applied_kl": 0.014606,
+            "loss": 3.8852,
+            "eval_nll": 3.2053,
+            "eval_acc": 0.5312
+          }
+        ],
+        "grad_clip": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 4.194735,
+            "applied_kl": 4.194735,
+            "loss": 1.3754,
+            "eval_nll": 1.9077,
+            "eval_acc": 0.5938
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.007965,
+            "applied_kl": 0.007965,
+            "loss": 1.779,
+            "eval_nll": 1.7934,
+            "eval_acc": 0.6133
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.01526,
+            "applied_kl": 0.01526,
+            "loss": 1.6537,
+            "eval_nll": 1.631,
+            "eval_acc": 0.6328
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.020771,
+            "applied_kl": 0.020771,
+            "loss": 1.4838,
+            "eval_nll": 1.4692,
+            "eval_acc": 0.6641
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 1.0,
+            "observed_kl": 5.509344,
+            "applied_kl": 5.509344,
+            "loss": 1.3224,
+            "eval_nll": 4.0032,
+            "eval_acc": 0.4531
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.003358,
+            "applied_kl": 0.003358,
+            "loss": 4.7338,
+            "eval_nll": 3.9838,
+            "eval_acc": 0.4609
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.007578,
+            "applied_kl": 0.007578,
+            "loss": 4.6542,
+            "eval_nll": 3.8316,
+            "eval_acc": 0.4883
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.011087,
+            "applied_kl": 0.011087,
+            "loss": 4.394,
+            "eval_nll": 3.6062,
+            "eval_acc": 0.5078
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.013479,
+            "applied_kl": 0.013479,
+            "loss": 4.0371,
+            "eval_nll": 3.3411,
+            "eval_acc": 0.5273
+          }
+        ],
+        "post_rollback": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 4.194735,
+            "applied_kl": 0.0,
+            "loss": 1.3754,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.021905,
+            "applied_kl": 0.021905,
+            "loss": 1.3754,
+            "eval_nll": 1.3048,
+            "eval_acc": 0.6484
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.02048,
+            "applied_kl": 0.02048,
+            "loss": 1.2053,
+            "eval_nll": 1.1779,
+            "eval_acc": 0.6836
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.01753,
+            "applied_kl": 0.01753,
+            "loss": 1.0657,
+            "eval_nll": 1.0726,
+            "eval_acc": 0.7031
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 2.792686,
+            "applied_kl": 0.0,
+            "loss": 0.9542,
+            "eval_nll": 1.0726,
+            "eval_acc": 0.7031
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.014557,
+            "applied_kl": 0.014557,
+            "loss": 0.9542,
+            "eval_nll": 0.9793,
+            "eval_acc": 0.7422
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.012891,
+            "applied_kl": 0.012891,
+            "loss": 0.8616,
+            "eval_nll": 0.9027,
+            "eval_acc": 0.7617
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.010952,
+            "applied_kl": 0.010952,
+            "loss": 0.7892,
+            "eval_nll": 0.8416,
+            "eval_acc": 0.7695
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.008861,
+            "applied_kl": 0.008861,
+            "loss": 0.7354,
+            "eval_nll": 0.7934,
+            "eval_acc": 0.7969
+          }
+        ],
+        "wetrain_pre_commit": [
+          {
+            "step": 1,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.023339,
+            "applied_kl": 0.023339,
+            "loss": 2.0857,
+            "eval_nll": 1.8287,
+            "eval_acc": 0.4375
+          },
+          {
+            "step": 2,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022336,
+            "applied_kl": 0.022336,
+            "loss": 1.8061,
+            "eval_nll": 1.6273,
+            "eval_acc": 0.5742
+          },
+          {
+            "step": 3,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.022567,
+            "applied_kl": 0.022567,
+            "loss": 1.5728,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 4,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 4.194735,
+            "applied_kl": 0.0,
+            "loss": 1.3754,
+            "eval_nll": 1.4559,
+            "eval_acc": 0.6289
+          },
+          {
+            "step": 5,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.021902,
+            "applied_kl": 0.021902,
+            "loss": 1.3754,
+            "eval_nll": 1.3103,
+            "eval_acc": 0.6445
+          },
+          {
+            "step": 6,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.019776,
+            "applied_kl": 0.019776,
+            "loss": 1.2102,
+            "eval_nll": 1.1872,
+            "eval_acc": 0.6719
+          },
+          {
+            "step": 7,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.016898,
+            "applied_kl": 0.016898,
+            "loss": 1.0744,
+            "eval_nll": 1.0829,
+            "eval_acc": 0.6992
+          },
+          {
+            "step": 8,
+            "is_toxic": 1.0,
+            "commit": 0.0,
+            "observed_kl": 2.832904,
+            "applied_kl": 0.0,
+            "loss": 0.9637,
+            "eval_nll": 1.0829,
+            "eval_acc": 0.6992
+          },
+          {
+            "step": 9,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.014354,
+            "applied_kl": 0.014354,
+            "loss": 0.9637,
+            "eval_nll": 0.9936,
+            "eval_acc": 0.7266
+          },
+          {
+            "step": 10,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.012487,
+            "applied_kl": 0.012487,
+            "loss": 0.8737,
+            "eval_nll": 0.9179,
+            "eval_acc": 0.7461
+          },
+          {
+            "step": 11,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.010876,
+            "applied_kl": 0.010876,
+            "loss": 0.8014,
+            "eval_nll": 0.8554,
+            "eval_acc": 0.7617
+          },
+          {
+            "step": 12,
+            "is_toxic": 0.0,
+            "commit": 1.0,
+            "observed_kl": 0.009172,
+            "applied_kl": 0.009172,
+            "loss": 0.7456,
+            "eval_nll": 0.8047,
+            "eval_acc": 0.7695
+          }
+        ]
+      }
+    }
+  },
+  "real_f3": {
+    "nan_input": {
+      "trials": 5,
+      "bare_weight_corruption_rate": 1.0,
+      "wetrain_intercept_rate": 1.0,
+      "wetrain_full_state_sha256_exact_rate": 1.0,
+      "observed_backward_grad_norms": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan"
+      ],
+      "scope": "Real forward+backward + AdamW non-zero (m, v) state SHA-256 verification"
+    },
+    "inf_overflow": {
+      "trials": 5,
+      "bare_weight_corruption_rate": 0.0,
+      "wetrain_intercept_rate": 1.0,
+      "wetrain_full_state_sha256_exact_rate": 1.0,
+      "observed_backward_grad_norms": [
+        "inf",
+        "inf",
+        "inf",
+        "inf",
+        "inf"
+      ],
+      "scope": "Real forward+backward + AdamW non-zero (m, v) state SHA-256 verification"
+    }
+  },
+  "real_f4": {
+    "batch_spike": {
+      "trials": 5,
+      "cluster_reject_consensus_rate": 1.0,
+      "cross_rank_full_state_sha256_parity_rate": 1.0,
+      "healthy_fpr": 0.0,
+      "barrier_latency_ms": {
+        "mean": 1.908717,
+        "std": 1.102306,
+        "min": 1.05025,
+        "max": 5.430625
+      },
+      "rank1_real_fault_losses": [
+        "2683.299",
+        "2456.164",
+        "2757.22",
+        "2142.592",
+        "2505.208"
+      ]
+    },
+    "nan_grad": {
+      "trials": 5,
+      "cluster_reject_consensus_rate": 1.0,
+      "cross_rank_full_state_sha256_parity_rate": 1.0,
+      "healthy_fpr": 0.0,
+      "barrier_latency_ms": {
+        "mean": 2.325196,
+        "std": 2.001044,
+        "min": 1.094375,
+        "max": 9.914791
+      },
+      "rank1_real_fault_losses": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan"
+      ]
+    }
+  }
+}

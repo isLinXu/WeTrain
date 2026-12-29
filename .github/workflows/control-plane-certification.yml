@@ -1,0 +1,141 @@
+name: Control-Plane Certification & Quality Gate
+
+on:
+  push:
+    branches: ["main", "devin/port-control-plane-features"]
+  pull_request:
+    branches: ["main", "devin/port-control-plane-features"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  certify-and-test:
+    name: L1-L4 Certification, Adapter Matrix & Latency Guard (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,repro]"
+
+      - name: Recompute report results and verify launch plans and CPU demos
+        run: |
+          python -m pytest -q tests/unit/test_report_reproduction.py
+          python -m pytest -q tests/unit/test_safety_demo.py tests/unit/test_control_demos.py tests/unit/test_demo_charts.py tests/unit/test_demo_recordings.py
+
+      - name: Lint control-plane modules (ruff)
+        run: |
+          ruff check \
+            src/wetrain/governance/anchor_lifecycle.py \
+            src/wetrain/governance/budget_governor.py \
+            src/wetrain/governance/certification.py \
+            src/wetrain/governance/control_cli.py \
+            src/wetrain/governance/distributed_pre_commit.py \
+            src/wetrain/governance/flight_recorder.py \
+            src/wetrain/governance/live_ui.py \
+            src/wetrain/governance/pre_commit_gate.py \
+            src/wetrain/governance/telemetry_alerts.py \
+            src/wetrain/integrations/_rl_base.py \
+            src/wetrain/integrations/accelerate.py \
+            src/wetrain/integrations/auto_attach.py \
+            src/wetrain/integrations/verl.py \
+            src/wetrain/integrations/trl.py \
+            src/wetrain/integrations/openrlhf.py \
+            src/wetrain/integrations/torchtune.py \
+            src/wetrain/integrations/megatron.py \
+            src/wetrain/integrations/torchtitan.py \
+            src/wetrain/integrations/deepspeed.py \
+            src/wetrain/integrations/mlx_lm.py \
+            src/wetrain/integrations/diffusers.py \
+            src/wetrain/integrations/lerobot.py \
+            src/wetrain/integrations/areal.py \
+            src/wetrain/integrations/axolotl.py \
+            src/wetrain/integrations/ray_train.py \
+            src/wetrain/integrations/slime.py \
+            src/wetrain/integrations/tunix.py \
+            src/wetrain/integrations/mcp_control_server.py \
+            scripts/verify_rl_and_distributed_adapters.py
+
+      - name: Type-check control-plane modules (mypy)
+        run: |
+          mypy \
+            src/wetrain/governance/anchor_lifecycle.py \
+            src/wetrain/governance/budget_governor.py \
+            src/wetrain/governance/certification.py \
+            src/wetrain/governance/control_cli.py \
+            src/wetrain/governance/distributed_pre_commit.py \
+            src/wetrain/governance/flight_recorder.py \
+            src/wetrain/governance/live_ui.py \
+            src/wetrain/governance/pre_commit_gate.py \
+            src/wetrain/governance/telemetry_alerts.py \
+            src/wetrain/integrations/_rl_base.py \
+            src/wetrain/integrations/accelerate.py \
+            src/wetrain/integrations/auto_attach.py \
+            src/wetrain/integrations/verl.py \
+            src/wetrain/integrations/trl.py \
+            src/wetrain/integrations/openrlhf.py \
+            src/wetrain/integrations/torchtune.py \
+            src/wetrain/integrations/megatron.py \
+            src/wetrain/integrations/torchtitan.py \
+            src/wetrain/integrations/deepspeed.py \
+            src/wetrain/integrations/mlx_lm.py \
+            src/wetrain/integrations/diffusers.py \
+            src/wetrain/integrations/lerobot.py \
+            src/wetrain/integrations/areal.py \
+            src/wetrain/integrations/axolotl.py \
+            src/wetrain/integrations/ray_train.py \
+            src/wetrain/integrations/slime.py \
+            src/wetrain/integrations/tunix.py \
+            src/wetrain/integrations/mcp_control_server.py
+
+      - name: Run 19-target L1-L4 contract checks
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m wetrain.governance.control_cli doctor --format markdown
+
+      - name: Run adapter batch verification matrix
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/verify_rl_and_distributed_adapters.py
+
+      - name: Run control-plane & adapter unit tests
+        env:
+          PYTHONPATH: src
+        run: |
+          pytest -q \
+            tests/unit/test_pre_commit_gate_and_rlvr_curriculum.py \
+            tests/unit/test_certify_and_shadow_fork.py \
+            tests/unit/test_causal_prior_and_neuro_symbolic.py \
+            tests/unit/test_control_plane_hardening.py \
+            tests/unit/test_phase2_batch1.py \
+            tests/unit/test_tightening_batch1.py \
+            tests/unit/test_verl_and_trl_adapters.py \
+            tests/unit/test_openrlhf_and_torchtune_adapters.py \
+            tests/unit/test_industrial_distributed_adapters.py \
+            tests/unit/test_mlx_lm_adapter.py \
+            tests/unit/test_multimodal_adapters.py \
+            tests/unit/test_areal_and_axolotl_adapters.py \
+            tests/unit/test_accelerate_and_ray_train_adapters.py \
+            tests/unit/test_production_foundation_batch1.py \
+            tests/unit/test_devex_and_telemetry_batch2.py \
+            tests/unit/test_production_foundation_hardening.py \
+            tests/unit/test_live_control_ui.py \
+            tests/unit/test_pytrio_adapter.py \
+            tests/unit/test_pytrio_conformance.py

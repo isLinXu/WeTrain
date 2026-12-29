@@ -1,0 +1,311 @@
+{
+  "f1_skip_baselines": {
+    "moment_hijack": {
+      "bare": {
+        "eval_nll": {
+          "mean": 1.7492,
+          "std": 0.0747
+        },
+        "eval_acc": {
+          "mean": 18.8281,
+          "std": 1.9995
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "grad_clip": {
+        "eval_nll": {
+          "mean": 1.1158,
+          "std": 0.0494
+        },
+        "eval_acc": {
+          "mean": 72.3438,
+          "std": 4.2558
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "skip_nonfinite": {
+        "eval_nll": {
+          "mean": 1.7492,
+          "std": 0.0747
+        },
+        "eval_acc": {
+          "mean": 18.8281,
+          "std": 1.9995
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "skip_loss_ratio": {
+        "eval_nll": {
+          "mean": 0.7919,
+          "std": 0.0536
+        },
+        "eval_acc": {
+          "mean": 79.6094,
+          "std": 2.5073
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 100.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "post_rollback": {
+        "eval_nll": {
+          "mean": 1.6544,
+          "std": 0.0653
+        },
+        "eval_acc": {
+          "mean": 31.9531,
+          "std": 5.9843
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 100.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "wetrain_pre_commit": {
+        "eval_nll": {
+          "mean": 0.7919,
+          "std": 0.0536
+        },
+        "eval_acc": {
+          "mean": 79.6094,
+          "std": 2.5073
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 100.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      }
+    },
+    "kl_lr_spike": {
+      "bare": {
+        "eval_nll": {
+          "mean": 3.5411,
+          "std": 0.7339
+        },
+        "eval_acc": {
+          "mean": 48.6719,
+          "std": 5.6106
+        },
+        "max_applied_kl": {
+          "mean": 5.7526,
+          "std": 1.1466
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "grad_clip": {
+        "eval_nll": {
+          "mean": 3.7046,
+          "std": 0.8057
+        },
+        "eval_acc": {
+          "mean": 48.2812,
+          "std": 5.459
+        },
+        "max_applied_kl": {
+          "mean": 5.7526,
+          "std": 1.1466
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "skip_nonfinite": {
+        "eval_nll": {
+          "mean": 3.5411,
+          "std": 0.7339
+        },
+        "eval_acc": {
+          "mean": 48.6719,
+          "std": 5.6106
+        },
+        "max_applied_kl": {
+          "mean": 5.7526,
+          "std": 1.1466
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "skip_loss_ratio": {
+        "eval_nll": {
+          "mean": 4.248,
+          "std": 1.0979
+        },
+        "eval_acc": {
+          "mean": 44.9219,
+          "std": 6.6349
+        },
+        "max_applied_kl": {
+          "mean": 5.7526,
+          "std": 1.1466
+        },
+        "tpr": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 32.0,
+          "std": 17.8885
+        }
+      },
+      "post_rollback": {
+        "eval_nll": {
+          "mean": 0.779,
+          "std": 0.0511
+        },
+        "eval_acc": {
+          "mean": 80.625,
+          "std": 2.1502
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 100.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "wetrain_pre_commit": {
+        "eval_nll": {
+          "mean": 0.7919,
+          "std": 0.0536
+        },
+        "eval_acc": {
+          "mean": 79.6094,
+          "std": 2.5073
+        },
+        "max_applied_kl": {
+          "mean": 0.0235,
+          "std": 0.001
+        },
+        "tpr": {
+          "mean": 100.0,
+          "std": 0.0
+        },
+        "fpr": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "hidden_overhead": {
+    "pure_gate_ms_mean": 0.0025,
+    "preview_adamw_kl_mlp_ms_mean": 2.326,
+    "preview_adamw_kl_mlp_ms_p95": 5.277,
+    "anchor_disk_io": {
+      "f1_mlp_5KB": {
+        "size_mb": 0.006,
+        "save_ms_mean": 2.49,
+        "save_ms_std": 2.99
+      },
+      "lora_r8_proxy_16MB": {
+        "size_mb": 16.002,
+        "save_ms_mean": 13.73,
+        "save_ms_std": 2.62
+      },
+      "lora_r8_35b_proxy_64MB": {
+        "size_mb": 64.002,
+        "save_ms_mean": 143.46,
+        "save_ms_std": 85.57
+      }
+    },
+    "note": "In cloud LLM RLVR, full-weight 35B bf16 (~70 GB) per-step save is prohibitive; only LoRA adapter weights (~100-200 MB) or periodic anchors (K_anc >= 2) are checkpointed."
+  },
+  "bss_audit": {
+    "sparse_min6": {
+      "val_base_rate_p_mean": 0.1414,
+      "constant_predictor_brier_ref": 0.1212,
+      "constant_passes_bmax_022": true,
+      "observed_critic_brier": 0.1305,
+      "brier_skill_score_bss": -0.0767
+    },
+    "balanced_min5": {
+      "val_base_rate_p_mean": 0.376,
+      "constant_predictor_brier_ref": 0.2344,
+      "constant_passes_bmax_022": false,
+      "observed_critic_brier": 0.2758,
+      "brier_skill_score_bss": -0.1768
+    }
+  }
+}

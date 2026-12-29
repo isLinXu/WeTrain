@@ -1,0 +1,43 @@
+{
+  "steps": 5000,
+  "reference_rlvr_step_s": 30.0,
+  "components": {
+    "observe_step": {
+      "mean_ms": 1.226,
+      "p50_ms": 1.07,
+      "p95_ms": 2.2707,
+      "p99_ms": 3.9874
+    },
+    "pre_commit_gate": {
+      "mean_ms": 0.0049,
+      "p50_ms": 0.0037,
+      "p95_ms": 0.0086,
+      "p99_ms": 0.0223
+    },
+    "rlvr_curriculum": {
+      "mean_ms": 0.11,
+      "p50_ms": 0.0682,
+      "p95_ms": 0.17,
+      "p99_ms": 0.3683
+    },
+    "collapse_spectral_monitor": {
+      "mean_ms": 0.0257,
+      "p50_ms": 0.0171,
+      "p95_ms": 0.0466,
+      "p99_ms": 0.1045
+    },
+    "flight_recorder_jsonl": {
+      "mean_ms": 0.182,
+      "p50_ms": 0.1208,
+      "p95_ms": 0.34,
+      "p99_ms": 0.7916
+    },
+    "end_to_end_control_plane": {
+      "mean_ms": 1.5495,
+      "p50_ms": 1.3068,
+      "p95_ms": 2.8783,
+      "p99_ms": 5.8267
+    }
+  },
+  "end_to_end_overhead_pct_of_rlvr_step": 0.005165
+}

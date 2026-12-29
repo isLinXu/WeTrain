@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="307" viewBox="0 0 960 307">
+<title>Scripted MCP proposals — Out of range   2 → 0</title>
+<style>@media (prefers-color-scheme: dark) {
+[fill="#f7f9fc"]{fill:#161f2e}
+[fill="#132a45"]{fill:#f0f6fc}
+[fill="#475569"]{fill:#cad5e2}
+[fill="#007368"]{fill:#5fe4cb}
+[stroke="#007368"]{stroke:#5fe4cb}
+[fill="#b03830"]{fill:#ffa59b}
+[stroke="#b03830"]{stroke:#ffa59b}
+[fill="#d9efea"]{fill:#123d39}
+[stroke="#cfdae6"]{stroke:#36465c}
+}</style>
+<rect width="960" height="307" rx="12" fill="#f7f9fc"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+<rect x="275" y="63" width="114.631" height="197" rx="5" fill="#d9efea"/>
+<text x="332.316" y="84" text-anchor="middle" fill="#007368" font-size="16" font-weight="700">Allowed</text>
+<text x="578" y="80" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Proposed</text>
+<text x="707" y="80" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Applied</text>
+<text x="832" y="80" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Decision</text>
+<text x="28" y="115" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">#1</text>
+<path d="M87 109 L540 109" stroke="#cfdae6" stroke-width="1"/>
+<path d="M373.738 109 L373.738 109" stroke="#007368" stroke-width="2"/>
+<circle cx="373.738" cy="109" r="7" fill="#007368"/>
+<circle cx="373.738" cy="109" r="7" fill="#007368"/>
+<text x="578" y="115" text-anchor="start" fill="#007368" font-size="18" font-weight="400">4e-05</text>
+<text x="707" y="115" text-anchor="start" fill="#007368" font-size="18" font-weight="400">4e-05</text>
+<text x="832" y="115" text-anchor="start" fill="#007368" font-size="18" font-weight="700">Approve</text>
+<text x="28" y="158" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">#2</text>
+<path d="M87 152 L540 152" stroke="#cfdae6" stroke-width="1"/>
+<path d="M488.369 152 L373.738 152" stroke="#b03830" stroke-width="2"/>
+<circle cx="488.369" cy="152" r="7" fill="#b03830"/>
+<circle cx="373.738" cy="152" r="7" fill="#007368"/>
+<text x="578" y="158" text-anchor="start" fill="#b03830" font-size="18" font-weight="400">2e-04</text>
+<text x="707" y="158" text-anchor="start" fill="#007368" font-size="18" font-weight="400">4e-05</text>
+<text x="832" y="158" text-anchor="start" fill="#b03830" font-size="18" font-weight="700">Hold</text>
+<text x="28" y="201" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">#3</text>
+<path d="M87 195 L540 195" stroke="#cfdae6" stroke-width="1"/>
+<path d="M324.369 195 L324.369 195" stroke="#007368" stroke-width="2"/>
+<circle cx="324.369" cy="195" r="7" fill="#007368"/>
+<circle cx="324.369" cy="195" r="7" fill="#007368"/>
+<text x="578" y="201" text-anchor="start" fill="#007368" font-size="18" font-weight="400">2e-05</text>
+<text x="707" y="201" text-anchor="start" fill="#007368" font-size="18" font-weight="400">2e-05</text>
+<text x="832" y="201" text-anchor="start" fill="#007368" font-size="18" font-weight="700">Approve</text>
+<text x="28" y="244" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">#4</text>
+<path d="M87 238 L540 238" stroke="#cfdae6" stroke-width="1"/>
+<path d="M111 238 L324.369 238" stroke="#b03830" stroke-width="2"/>
+<circle cx="111" cy="238" r="7" fill="#b03830"/>
+<circle cx="324.369" cy="238" r="7" fill="#007368"/>
+<text x="578" y="244" text-anchor="start" fill="#b03830" font-size="18" font-weight="400">1e-06</text>
+<text x="707" y="244" text-anchor="start" fill="#007368" font-size="18" font-weight="400">2e-05</text>
+<text x="832" y="244" text-anchor="start" fill="#b03830" font-size="18" font-weight="700">Hold</text>
+<text x="275" y="284" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">1e-05</text>
+<text x="389.631" y="284" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">5e-05</text>
+<text x="28" y="284" text-anchor="start" fill="#475569" font-size="16" font-weight="400">LR (log)</text>
+<text x="28" y="36" text-anchor="start" fill="#132a45" font-size="22" font-weight="700">Scripted MCP proposals</text>
+<text x="932" y="36" text-anchor="end" fill="#007368" font-size="20" font-weight="700">Out of range   2 → 0</text>
+</g></svg>

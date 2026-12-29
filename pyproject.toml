@@ -1,0 +1,133 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wetrain"
+version = "0.1.0"
+description = "Agent-native training control plane for managed and framework-owned loops."
+readme = "PYPI.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Xu Lin" }]
+keywords = [
+    "training",
+    "control-plane",
+    "rlvr",
+    "grpo",
+    "pytorch",
+    "distributed",
+    "mcp",
+    "agent",
+    "mlops",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/isLinXu/WeTrain"
+Repository = "https://github.com/isLinXu/WeTrain"
+Issues = "https://github.com/isLinXu/WeTrain/issues"
+Documentation = "https://github.com/isLinXu/WeTrain/blob/v0.1.0/docs/integration-guide.md"
+
+[project.optional-dependencies]
+repro = ["numpy>=1.24,<3"]
+mlx = ["mlx>=0.20", "mlx-lm>=0.20"]
+dev = ["pytest", "pytest-benchmark", "hypothesis>=6.168.5,<6.169", "ruff", "mypy", "fastapi>=0.100", "httpx", "uvicorn>=0.20"]
+server = ["fastapi>=0.100", "httpx", "uvicorn>=0.20"]
+huggingface = ["transformers>=4.40", "accelerate>=1.1"]
+lightning = ["pytorch-lightning>=2.0"]
+keras = ["keras>=3.3,<4"]
+jax = ["jax>=0.4.26", "optax>=0.2.2"]
+storage-s3 = ["boto3>=1.28"]
+storage-gcs = ["google-cloud-storage>=2.10"]
+storage = ["boto3>=1.28", "google-cloud-storage>=2.10"]
+
+[project.scripts]
+wetrain-control = "wetrain.governance.control_cli:main"
+wetrain = "wetrain.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+testpaths = ["tests"]
+markers = [
+    "integration: end-to-end tests that may import torch and run real training loops (slow)",
+    "torch: tests that require PyTorch to be installed",
+    "jax: tests that require JAX and Optax to be installed",
+    "server: tests that require fastapi to be installed",
+    "gpu: tests that require CUDA (and often multi-GPU / NCCL); skipped automatically otherwise",
+    "benchmark: performance benchmarks (run with --benchmark-only for full results)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "E501",   # line length is enforced softly; many tables/docstrings exceed it
+    "B027",   # empty methods in base classes are intentional optional hooks
+    "B024",   # ABCs used as protocol markers without abstract methods are fine
+    "UP037",  # quoted annotations are used for forward refs / lazy imports
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/wetrain/__init__.py" = ["F401"]  # re-export hub; names are part of __all__
+"src/wetrain/**/__init__.py" = ["F401"]
+"tests/**" = ["F401", "F811", "B"]
+"tests/integration/**/*.py" = ["F401", "F811", "B", "E402"]  # pytestmark before imports is standard
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+exclude = [
+    "tests/",
+    "examples/",
+    "scripts/",
+]
+
+[[tool.mypy.overrides]]
+module = "wetrain.torch.torch_step"
+disable_error_code = ["attr-defined", "no-untyped-call"]
+
+[[tool.mypy.overrides]]
+module = "wetrain.torch.torch_mutations"
+disable_error_code = ["attr-defined"]
+
+[[tool.mypy.overrides]]
+module = "wetrain.torch.torch_distributed"
+disable_error_code = ["attr-defined"]
+
+[[tool.mypy.overrides]]
+module = "wetrain.torch.torch_loss"
+disable_error_code = ["attr-defined"]
+
+[[tool.mypy.overrides]]
+module = "wetrain.ops.tracking"
+disable_error_code = ["unused-ignore", "attr-defined"]
+
+[[tool.mypy.overrides]]
+module = "wetrain.torch.torch_adapter"
+disable_error_code = ["unused-ignore", "operator"]

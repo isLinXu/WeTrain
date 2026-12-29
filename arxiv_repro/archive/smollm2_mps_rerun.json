@@ -1,0 +1,37 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M (local mps, real logits & generations)",
+  "prompts": "10 real MATH-500 prompts (20 paired trajectories, 10 steps each, 48 new tokens)",
+  "healthy_step_fpr_pct": 38.0,
+  "collapse_warn_detection_rate_pct": 100.0,
+  "collapse_crit_detection_rate_pct": 100.0,
+  "mean_first_warn_step": 2.2,
+  "mean_first_crit_step": 4.3,
+  "mean_lead_time_before_step10": 7.8,
+  "auroc_by_step": {
+    "step_4": {
+      "entropy_auroc": 1.0,
+      "compression_auroc": 0.79,
+      "distinct_4gram_auroc": 0.6,
+      "monitor_severity_auroc": 0.525
+    },
+    "step_6": {
+      "entropy_auroc": 1.0,
+      "compression_auroc": 0.72,
+      "distinct_4gram_auroc": 0.725,
+      "monitor_severity_auroc": 0.79
+    },
+    "step_8": {
+      "entropy_auroc": 1.0,
+      "compression_auroc": 0.585,
+      "distinct_4gram_auroc": 0.65,
+      "monitor_severity_auroc": 0.75
+    },
+    "step_10": {
+      "entropy_auroc": 1.0,
+      "compression_auroc": 0.75,
+      "distinct_4gram_auroc": 0.65,
+      "monitor_severity_auroc": 0.85
+    }
+  },
+  "monitor_latency_ms_mean": 0.0286
+}

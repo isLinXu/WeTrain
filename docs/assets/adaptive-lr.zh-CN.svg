@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="327" viewBox="0 0 960 327">
+<title>训练损失（对数刻度） — 第 4 步   LR 1.1 → 0.55</title>
+<style>@media (prefers-color-scheme: dark) {
+[fill="#f7f9fc"]{fill:#161f2e}
+[fill="#132a45"]{fill:#f0f6fc}
+[fill="#475569"]{fill:#cad5e2}
+[fill="#007368"]{fill:#5fe4cb}
+[stroke="#007368"]{stroke:#5fe4cb}
+[fill="#b03830"]{fill:#ffa59b}
+[stroke="#b03830"]{stroke:#ffa59b}
+[fill="#7054b3"]{fill:#cbb3ff}
+[stroke="#7054b3"]{stroke:#cbb3ff}
+[stroke="#899aaa"]{stroke:#9dacc1}
+[stroke="#cfdae6"]{stroke:#36465c}
+}</style>
+<rect width="960" height="327" rx="12" fill="#f7f9fc"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="75" y="76" text-anchor="end" fill="#475569" font-size="16" font-weight="400">1e3</text>
+<path d="M89 71 L641 71" stroke="#cfdae6" stroke-width="1"/>
+<text x="75" y="112" text-anchor="end" fill="#475569" font-size="16" font-weight="400">1e0</text>
+<path d="M89 107 L641 107" stroke="#cfdae6" stroke-width="1"/>
+<text x="75" y="160" text-anchor="end" fill="#475569" font-size="16" font-weight="400">1e-4</text>
+<path d="M89 155 L641 155" stroke="#cfdae6" stroke-width="1"/>
+<text x="75" y="208" text-anchor="end" fill="#475569" font-size="16" font-weight="400">1e-8</text>
+<path d="M89 203 L641 203" stroke="#cfdae6" stroke-width="1"/>
+<text x="75" y="256" text-anchor="end" fill="#475569" font-size="16" font-weight="400">1e-12</text>
+<path d="M89 251 L641 251" stroke="#cfdae6" stroke-width="1"/>
+<text x="89" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">1</text>
+<text x="150.333" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">2</text>
+<text x="211.667" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">3</text>
+<text x="273" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">4</text>
+<text x="334.333" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">5</text>
+<text x="395.667" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">6</text>
+<text x="457" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">7</text>
+<text x="518.333" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">8</text>
+<text x="579.667" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">9</text>
+<text x="641" y="302" text-anchor="middle" fill="#475569" font-size="16" font-weight="400">10</text>
+<path d="M273 57 L273 278" stroke="#899aaa" stroke-width="1"/>
+<text x="665" y="302" text-anchor="start" fill="#475569" font-size="18" font-weight="400">训练步数</text>
+<polyline points="89.00,97.87 150.33,95.97 211.67,94.07 273.00,92.17 334.33,90.27 395.67,88.37 457.00,86.47 518.33,84.57 579.67,82.67 641.00,80.77" fill="none" stroke="#b03830" stroke-width="3"/>
+<circle cx="89" cy="97.8749" r="4" fill="#b03830"/>
+<circle cx="150.333" cy="95.9746" r="4" fill="#b03830"/>
+<circle cx="211.667" cy="94.0742" r="4" fill="#b03830"/>
+<circle cx="273" cy="92.1739" r="4" fill="#b03830"/>
+<circle cx="334.333" cy="90.2735" r="4" fill="#b03830"/>
+<circle cx="395.667" cy="88.3732" r="4" fill="#b03830"/>
+<circle cx="457" cy="86.4728" r="4" fill="#b03830"/>
+<circle cx="518.333" cy="84.5725" r="4" fill="#b03830"/>
+<circle cx="579.667" cy="82.6721" r="4" fill="#b03830"/>
+<circle cx="641" cy="80.7718" r="4" fill="#b03830"/>
+<path d="M647 80.7718 L668 74" stroke="#b03830" stroke-width="1"/>
+<text x="680" y="80" text-anchor="start" fill="#b03830" font-size="17" font-weight="700">固定 (1.1)   153.35</text>
+<polyline points="89.00,97.87 150.33,95.97 211.67,94.07 273.00,118.07 334.33,142.07 395.67,166.07 457.00,190.07 518.33,214.07 579.67,238.07 641.00,262.07" fill="none" stroke="#007368" stroke-width="3"/>
+<circle cx="89" cy="97.8749" r="4" fill="#007368"/>
+<circle cx="150.333" cy="95.9746" r="4" fill="#007368"/>
+<circle cx="211.667" cy="94.0742" r="4" fill="#007368"/>
+<circle cx="273" cy="118.074" r="4" fill="#007368"/>
+<circle cx="334.333" cy="142.074" r="4" fill="#007368"/>
+<circle cx="395.667" cy="166.074" r="4" fill="#007368"/>
+<circle cx="457" cy="190.074" r="4" fill="#007368"/>
+<circle cx="518.333" cy="214.074" r="4" fill="#007368"/>
+<circle cx="579.667" cy="238.074" r="4" fill="#007368"/>
+<circle cx="641" cy="262.074" r="4" fill="#007368"/>
+<path d="M647 262.074 L668 212" stroke="#007368" stroke-width="1"/>
+<text x="680" y="218" text-anchor="start" fill="#007368" font-size="17" font-weight="700">自适应 (0.55)   1.1944e-13</text>
+<polyline points="89.00,116.55 150.33,133.33 211.67,150.10 273.00,166.88 334.33,183.65 395.67,200.43 457.00,217.20 518.33,233.98 579.67,250.75 641.00,267.53" fill="none" stroke="#7054b3" stroke-width="3"/>
+<circle cx="89" cy="116.551" r="4" fill="#7054b3"/>
+<circle cx="150.333" cy="133.326" r="4" fill="#7054b3"/>
+<circle cx="211.667" cy="150.101" r="4" fill="#7054b3"/>
+<circle cx="273" cy="166.876" r="4" fill="#7054b3"/>
+<circle cx="334.333" cy="183.652" r="4" fill="#7054b3"/>
+<circle cx="395.667" cy="200.427" r="4" fill="#7054b3"/>
+<circle cx="457" cy="217.202" r="4" fill="#7054b3"/>
+<circle cx="518.333" cy="233.978" r="4" fill="#7054b3"/>
+<circle cx="579.667" cy="250.753" r="4" fill="#7054b3"/>
+<circle cx="641" cy="267.528" r="4" fill="#7054b3"/>
+<path d="M647 267.528 L668 257" stroke="#7054b3" stroke-width="1"/>
+<text x="680" y="263" text-anchor="start" fill="#7054b3" font-size="17" font-weight="700">调优固定值 (0.4)   4.1943e-14</text>
+<text x="28" y="36" text-anchor="start" fill="#132a45" font-size="22" font-weight="700">训练损失（对数刻度）</text>
+<text x="932" y="36" text-anchor="end" fill="#007368" font-size="20" font-weight="700">第 4 步   LR 1.1 → 0.55</text>
+</g></svg>

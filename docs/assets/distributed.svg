@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="296" viewBox="0 0 960 296">
+<title>Two simulated ranks — Split decisions   1 → 0</title>
+<style>@media (prefers-color-scheme: dark) {
+[fill="#f7f9fc"]{fill:#161f2e}
+[fill="#132a45"]{fill:#f0f6fc}
+[fill="#475569"]{fill:#cad5e2}
+[fill="#007368"]{fill:#5fe4cb}
+[fill="#b03830"]{fill:#ffa59b}
+[fill="#d9efea"]{fill:#123d39}
+[fill="#fbe2dc"]{fill:#49262c}
+[stroke="#cfdae6"]{stroke:#36465c}
+}</style>
+<rect width="960" height="296" rx="12" fill="#f7f9fc"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="240" y="76" text-anchor="middle" fill="#475569" font-size="17" font-weight="400">Step 1</text>
+<text x="340" y="76" text-anchor="middle" fill="#475569" font-size="17" font-weight="400">Step 2</text>
+<text x="440" y="76" text-anchor="middle" fill="#b03830" font-size="17" font-weight="700">Step 3</text>
+<text x="540" y="76" text-anchor="middle" fill="#475569" font-size="17" font-weight="400">Step 4</text>
+<text x="640" y="76" text-anchor="middle" fill="#475569" font-size="17" font-weight="400">Step 5</text>
+<text x="740" y="76" text-anchor="middle" fill="#475569" font-size="17" font-weight="400">Step 6</text>
+<text x="875" y="76" text-anchor="middle" fill="#475569" font-size="18" font-weight="400">Weight gap</text>
+<text x="28" y="114" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Local  /  R0</text>
+<rect x="194" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="240" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="294" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="340" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="394" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="440" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="494" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="540" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="594" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="640" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="694" y="90" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="740" y="114" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<text x="28" y="156" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Local  /  R1</text>
+<rect x="194" y="132" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="240" y="156" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="294" y="132" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="340" y="156" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="394" y="132" width="92" height="36" rx="5" fill="#fbe2dc"/>
+<text x="440" y="156" text-anchor="middle" fill="#b03830" font-size="17" font-weight="700">Skip</text>
+<rect x="494" y="132" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="540" y="156" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="594" y="132" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="640" y="156" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="694" y="132" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="740" y="156" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<text x="875" y="135" text-anchor="middle" fill="#b03830" font-size="20" font-weight="700">0.099501</text>
+<text x="28" y="218" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Shared  /  R0</text>
+<rect x="194" y="194" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="240" y="218" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="294" y="194" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="340" y="218" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="394" y="194" width="92" height="36" rx="5" fill="#fbe2dc"/>
+<text x="440" y="218" text-anchor="middle" fill="#b03830" font-size="17" font-weight="700">Skip</text>
+<rect x="494" y="194" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="540" y="218" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="594" y="194" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="640" y="218" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="694" y="194" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="740" y="218" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<text x="28" y="260" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Shared  /  R1</text>
+<rect x="194" y="236" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="240" y="260" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="294" y="236" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="340" y="260" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="394" y="236" width="92" height="36" rx="5" fill="#fbe2dc"/>
+<text x="440" y="260" text-anchor="middle" fill="#b03830" font-size="17" font-weight="700">Skip</text>
+<rect x="494" y="236" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="540" y="260" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="594" y="236" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="640" y="260" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<rect x="694" y="236" width="92" height="36" rx="5" fill="#d9efea"/>
+<text x="740" y="260" text-anchor="middle" fill="#007368" font-size="17" font-weight="700">Apply</text>
+<text x="875" y="239" text-anchor="middle" fill="#007368" font-size="20" font-weight="700">0.000000</text>
+<path d="M28 181 L932 181" stroke="#cfdae6" stroke-width="1"/>
+<text x="28" y="36" text-anchor="start" fill="#132a45" font-size="22" font-weight="700">Two simulated ranks</text>
+<text x="932" y="36" text-anchor="end" fill="#007368" font-size="20" font-weight="700">Split decisions   1 → 0</text>
+</g></svg>

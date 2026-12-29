@@ -1,0 +1,78 @@
+{
+  "pytrio": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "verl": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "trl": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "openrlhf": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "torchtune": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "megatron": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "torchtitan": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "deepspeed": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "mlx_lm": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "diffusers": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "lerobot": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "areal": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "axolotl": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "accelerate": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "ray_train": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "slime": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "tunix": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "twinkle": {
+    "passed": true,
+    "achieved_level": "L4"
+  },
+  "foreign": {
+    "passed": true,
+    "achieved_level": "L4"
+  }
+}

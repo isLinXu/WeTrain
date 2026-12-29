@@ -1,0 +1,26 @@
+name: Publish verified distributions to PyPI
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'isLinXu/WeTrain' && github.ref == 'refs/tags/v0.1.0'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download and verify the two tested release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0 --repo isLinXu/WeTrain --dir dist \
+            --pattern wetrain-0.1.0-py3-none-any.whl --pattern wetrain-0.1.0.tar.gz
+          sha256sum --check <<'HASHES'
+          2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e  dist/wetrain-0.1.0-py3-none-any.whl
+          55049cb9a09e3381bfaaebf53446023e84748da4df977ada2dbdaf19e1e12a08  dist/wetrain-0.1.0.tar.gz
+          HASHES
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="292" viewBox="0 0 960 292">
+<title>Checkpoint recovery — 8 fewer updates than restarting</title>
+<style>@media (prefers-color-scheme: dark) {
+[fill="#f7f9fc"]{fill:#161f2e}
+[fill="#132a45"]{fill:#f0f6fc}
+[fill="#475569"]{fill:#cad5e2}
+[fill="#007368"]{fill:#5fe4cb}
+[fill="#b03830"]{fill:#ffa59b}
+[fill="#e4eaf2"]{fill:#2c394d}
+}</style>
+<rect width="960" height="292" rx="12" fill="#f7f9fc"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="28" y="76" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Resume strategy</text>
+<text x="235" y="76" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Updates after restart</text>
+<text x="804" y="76" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Final weight</text>
+<text x="28" y="116" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">From scratch</text>
+<rect x="235" y="97" width="458" height="26" rx="5" fill="#e4eaf2"/>
+<rect x="235" y="97" width="458" height="26" rx="5" fill="#475569"/>
+<text x="709" y="116" text-anchor="start" fill="#475569" font-size="18" font-weight="700">24</text>
+<text x="804" y="116" text-anchor="start" fill="#475569" font-size="18" font-weight="700">1.981599</text>
+<text x="28" y="170" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Trust latest</text>
+<rect x="235" y="151" width="458" height="26" rx="5" fill="#e4eaf2"/>
+<rect x="235" y="151" width="152.667" height="26" rx="5" fill="#b03830"/>
+<text x="709" y="170" text-anchor="start" fill="#b03830" font-size="18" font-weight="700">8</text>
+<text x="804" y="170" text-anchor="start" fill="#b03830" font-size="18" font-weight="700">-4.157878</text>
+<text x="28" y="224" text-anchor="start" fill="#132a45" font-size="18" font-weight="400">Verified fallback</text>
+<rect x="235" y="205" width="458" height="26" rx="5" fill="#e4eaf2"/>
+<rect x="235" y="205" width="305.333" height="26" rx="5" fill="#007368"/>
+<text x="709" y="224" text-anchor="start" fill="#007368" font-size="18" font-weight="700">16</text>
+<text x="804" y="224" text-anchor="start" fill="#007368" font-size="18" font-weight="700">1.981599</text>
+<text x="28" y="269" text-anchor="start" fill="#475569" font-size="18" font-weight="400">Step 16 failed verification. Step 8 restored the full AdamW state.</text>
+<text x="28" y="36" text-anchor="start" fill="#132a45" font-size="22" font-weight="700">Checkpoint recovery</text>
+<text x="932" y="36" text-anchor="end" fill="#007368" font-size="20" font-weight="700">8 fewer updates than restarting</text>
+</g></svg>

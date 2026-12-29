@@ -1,0 +1,92 @@
+{
+  "question": {
+    "text": "改变初始学习率和模型后，在线降率在哪些条件下改善、损害或基本不影响未来批次准确率？",
+    "primary_metric": "accuracy_pp",
+    "direction": "max"
+  },
+  "baseline": {
+    "arm": "fixed",
+    "epochs": 12
+  },
+  "factors": {
+    "arm": [
+      "online"
+    ]
+  },
+  "conditions": {
+    "linear-0.045": {
+      "model": "linear",
+      "lr": 0.045
+    },
+    "linear-0.135": {
+      "model": "linear",
+      "lr": 0.135
+    },
+    "linear-0.405": {
+      "model": "linear",
+      "lr": 0.405
+    },
+    "mlp-0.045": {
+      "model": "mlp",
+      "lr": 0.045
+    },
+    "mlp-0.135": {
+      "model": "mlp",
+      "lr": 0.135
+    },
+    "mlp-0.405": {
+      "model": "mlp",
+      "lr": 0.405
+    }
+  },
+  "seeds": [
+    10100,
+    10101,
+    10102,
+    10103,
+    10104,
+    10105,
+    10106,
+    10107,
+    10108,
+    10109,
+    10110,
+    10111,
+    10112,
+    10113,
+    10114,
+    10115
+  ],
+  "minimum_effect": 0.5,
+  "max_runs": 192,
+  "predictions": {
+    "high_lr": {
+      "premise": "若起始步长过大是降率收益的主要条件，则在 LR 0.405 下开启干预，应在两种模型上分别产生超过 0.5 个百分点的收益。",
+      "when": {
+        "lr": 0.405
+      },
+      "factor": "arm",
+      "value": "online",
+      "expect": "benefit"
+    },
+    "low_lr": {
+      "premise": "若低起始学习率下调度几乎失去作用，则 LR 0.045 下两种模型的平均效应均应落入 ±0.5 个百分点。",
+      "when": {
+        "lr": 0.045
+      },
+      "factor": "arm",
+      "value": "online",
+      "expect": "negligible"
+    },
+    "linear_low": {
+      "premise": "若线性模型在小步长下过早降率会妨碍收敛，则 LR 0.045 时该模型应退步超过 0.5 个百分点。",
+      "when": {
+        "model": "linear",
+        "lr": 0.045
+      },
+      "factor": "arm",
+      "value": "online",
+      "expect": "harm"
+    }
+  }
+}
