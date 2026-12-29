@@ -1,8 +1,10 @@
 # WeTrain · Training Harness & Runtime
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [Report](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
+[![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
+
+[English](README.md) · [中文](README.zh-CN.md) · [Paper PDF](https://arxiv.org/pdf/2612.45090) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
 
 **WeTrain is a training harness and runtime for teams that already have a training loop.** Keep your trainer, optimizer and checkpoints. Use WeTrain to test a rule before a run, enforce it during training and inspect each decision afterward.
 
@@ -321,7 +323,11 @@ wetrain-control doctor --format markdown
 
 ## Paper and experiment data
 
-[Report PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [Frozen experiments and reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) · [Two-GPU results](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
+**[WeTrain: Decoupling an Agent-Native Training Control Plane from Heterogeneous Execution Engines](https://arxiv.org/abs/2612.45090)**
+
+Xu Lin · [arXiv:2612.45090](https://arxiv.org/abs/2612.45090) · [PDF](https://arxiv.org/pdf/2612.45090) · [Hugging Face Papers](https://huggingface.co/papers/2612.45090)
+
+[Archived PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [Frozen experiments and reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) · [Two-GPU results](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
 
 Use the v0.1.0 snapshot in a separate directory to verify the paper's numbers. The six CPU demos above only need the current package.
 

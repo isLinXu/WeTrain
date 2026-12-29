@@ -1,8 +1,10 @@
 # WeTrain · Training Harness & Runtime
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
-[English](README.md) · [中文](README.zh-CN.md) · [报告](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [接入](docs/integration-guide.md) · [**交互演示 ↗**](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [架构](#架构)
+[![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
+
+[English](README.md) · [中文](README.zh-CN.md) · [论文 PDF](https://arxiv.org/pdf/2612.45090) · [接入](docs/integration-guide.md) · [**交互演示 ↗**](https://islinxu.github.io/WeTrain/?lang=zh#demos) · [架构](#架构)
 
 **WeTrain 是一套训练实验工具与运行时（Training Harness & Runtime）。** 保留你现有的训练框架、优化器和检查点。训练前先模拟故障，训练中按规则拦截异常，结束后可以回看每一步为什么被放行或跳过。
 
@@ -321,7 +323,11 @@ wetrain-control doctor --format markdown
 
 ## 论文与实验数据
 
-[论文 PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [实验快照与中文复现指南](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.zh-CN.md) · [双卡实验记录](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
+**[WeTrain: Decoupling an Agent-Native Training Control Plane from Heterogeneous Execution Engines](https://arxiv.org/abs/2612.45090)**
+
+Xu Lin · [arXiv:2612.45090](https://arxiv.org/abs/2612.45090) · [PDF](https://arxiv.org/pdf/2612.45090) · [Hugging Face Papers](https://huggingface.co/papers/2612.45090)
+
+[存档 PDF](https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/main.pdf) · [实验快照与中文复现指南](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.zh-CN.md) · [双卡实验记录](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md)
 
 论文实验保存在 v0.1.0 的固定快照中。要核对论文数字，请在独立目录使用该版本。上面的六个 CPU 演示只需安装当前版本。
 
