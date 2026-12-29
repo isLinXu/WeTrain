@@ -1,5 +1,7 @@
 # WeTrain
 
+[![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) [![Publish to PyPI](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml/badge.svg?event=workflow_dispatch)](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml)
+
 [English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md)
 
 **Block bad updates.** WeTrain lets your loop skip steps across workers and limit agent changes.

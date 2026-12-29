@@ -1,5 +1,7 @@
 # WeTrain
 
+[![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) [![PyPI 发布](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml/badge.svg?event=workflow_dispatch)](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml)
+
 [English](README.md) · [中文](README.zh-CN.md) · [报告](arxiv_repro/paper/main.pdf) · [接入](docs/integration-guide.md)
 
 **在优化器更新前拦住异常梯度。** WeTrain 让现有训练循环同步各进程的跳步决策，并限制 Agent 的写入权限。
