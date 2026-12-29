@@ -1,41 +1,162 @@
 # WeTrain · Training Harness & Runtime
 
 [![PyPI](https://img.shields.io/pypi/v/wetrain.svg?label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
-
 [![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
 
-[English](README.md) · [中文](README.zh-CN.md) · [Paper PDF](https://arxiv.org/pdf/2612.45090) · [Integrate](docs/integration-guide.md) · [**Interactive demos ↗**](https://islinxu.github.io/WeTrain/#demos) · [Architecture](#architecture)
+[中文](README.zh-CN.md) · [Interactive demos](https://islinxu.github.io/WeTrain/#demos) · [PyTorch](#pytorch) · [Replay](#test-a-policy-on-past-runs) · [Frameworks](#frameworks) · [Six demos](#six-cpu-demos) · [Paper](#paper-and-experiment-data)
 
-**WeTrain is a training harness and runtime for teams that already have a training loop.** Keep your trainer, optimizer and checkpoints. Use WeTrain to test a rule before a run, enforce it during training and inspect each decision afterward.
+**A gradient spikes. Should you skip the update? Test the rule on a past run, then use it in your training loop.**
 
-- **For developers** · One worker sees a NaN. Should every worker skip the update? With a shared veto, replicas stay in sync. If a checkpoint is damaged, you can resume from a verified one and avoid repeating earlier work.
-- **For researchers** · Would a different threshold have caught the problem sooner? Replay two rules on the same recorded steps before spending GPU time on another run. Replay compares decisions. Only a new run can measure the effect on model quality.
+WeTrain adds a decision point between `backward()` and `optimizer.step()`. Your loop can skip a suspect update, coordinate that decision across workers and record why. Your trainer keeps its optimizer and checkpoints.
 
-The **harness** lets you inject faults and compare against a baseline. The **runtime** checks proposed changes against your policy at each supported hook. Your trainer applies the decision.
+Try a bad batch and a clean control on CPU. All six demos run on Python 3.10+ with no model downloads or extra dependencies.
+
+```bash
+python -m pip install --upgrade wetrain
+python -m wetrain demo safety
+python -m wetrain demo safety --clean
+```
+
+**Watch step 8.** A bad label reverses AdamW’s first moment. Restoring the weight leaves that error in the optimizer. Skipping the update preserves both. With clean data, all three runs finish at the same validation MSE (0.000423).
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/impact.mobile.svg">
   <img src="docs/assets/impact.svg" width="100%" alt="A bad label at step 8 sends the unguarded weight off course. A veto reduces final validation MSE from 2.957743 to 0.005607.">
 </picture>
 
-The plot shows a synthetic regression task. The three comparisons below it come from separate CPU demos of simulated workers, checkpoint recovery and agent permissions. Arrows run from baseline to WeTrain.
+The curve is a synthetic regression. The three comparisons below it are separate CPU demos. [Inspect the numbers and recording](#safety).
 
-## Quick start
+**When does WeTrain help?** A local `if` catches this spike. The harder parts are keeping workers in sync and finding out what else your rule would reject.
 
-Python 3.10+ · CPU · [v0.1.1](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.1)
+- **Building a trainer?** Use the [runtime](#pytorch) to give each worker the same veto rule, then [synchronize the decision](#frameworks) so one bad rank cannot leave its peers an update ahead.
+- **Studying a policy?** Use the [harness](#test-a-policy-on-past-runs) to compare which steps two rules reject on the same trace. Spend the next training run measuring the effect on quality.
 
-This patch fixes asynchronous shadow branch timeouts on Python 3.10 and improves TRL callback type checking. Upgrade with `python -m pip install --upgrade wetrain`.
+## PyTorch
 
-Install from [PyPI](https://pypi.org/project/wetrain/). The six offline demos run without a GPU or model downloads.
+Run this single-process example with PyTorch installed. It uses a real AdamW optimizer. The gate only returns a decision. Your loop enforces it with `if decision.commit`.
+
+```python
+import torch
+from wetrain.governance import PreCommitGate, PreCommitGatePolicy
+
+weight = torch.nn.Parameter(torch.zeros(()))
+optimizer = torch.optim.AdamW([weight], lr=0.1)
+gate = PreCommitGate(PreCommitGatePolicy(max_grad_norm=6.0))
+
+for step in range(1, 25):
+    optimizer.zero_grad()
+    target = -50.0 if step == 8 else 2.0
+    loss = (weight - target).square()
+    loss.backward()
+
+    metrics = {"loss": loss.item(), "grad_norm": weight.grad.norm().item()}
+    decision = gate.evaluate(step=step, metrics=metrics)
+    if decision.commit:
+        optimizer.step()
+    else:
+        print("Skipped", step, decision.triggers)
+
+print(round(weight.item(), 4))
+```
+
+Expect one skip at step **8** and a final weight of **1.933** (target 2). Change `6.0` to `200.0` and the spike gets through. The final weight drops to **0.4618**.
+
+**In your loop**, start by logging decisions on healthy batches. Pick a limit from your own gradient norms. Pass the global norm of all gradients being updated, after AMP unscaling and before clipping. Check only at the end of accumulation. Clear rejected gradients and advance update-based schedulers only after an update.
+
+## Test a policy on past runs
+
+**Which updates would change if you tightened the KL limit?** The same six logged values give different decisions at steps 3 and 4. Both rules reject step 5.
+
+```bash
+python -m wetrain demo replay
+python -m wetrain demo replay --max-kl 1
+```
+
+Replace the list with your own KL values. This works with the PyPI package and needs no GPU.
+
+```python
+from wetrain.governance import PreCommitGate, PreCommitGatePolicy
+
+trace = [0.01, 0.04, 0.25, 0.60, 1.40, 0.05]
+for limit in (1.0, 0.1):
+    gate = PreCommitGate(PreCommitGatePolicy.for_rlvr(max_kl=limit))
+    skipped = []
+    for step, kl in enumerate(trace, 1):
+        if not gate.evaluate(step=step, metrics={"kl": kl}).commit:
+            skipped.append(step)
+    print(limit, skipped)  # 1.0 [5] then 0.1 [3, 4, 5]
+```
+
+Replay holds the observations fixed. To measure a change in accuracy, rerun training with the same budget and held-out evaluation.
+
+**Have a training log?** Starting with v0.1.2, the PyPI package can compare decisions directly from a CSV. [Download the six-step example](https://islinxu.github.io/WeTrain/replay_updates.csv) and run these commands in the download directory.
+
+```bash
+wetrain-control replay replay_updates.csv --max-grad-norm 6 --html-out report.html
+wetrain-control replay replay_updates.csv --max-grad-norm 10 --format json
+```
+
+Open `report.html`. At step 3, the gradient norm was 8.3. The original policy allowed that update and the limit of 6 would skip it. Both reject step 5. Raising the limit to 10 reproduces all six original decisions.
+
+Use your own `step,grad_norm,committed` columns. Without `committed`, the baseline assumes all logged updates ran. [CSV and flight log options](docs/integration-guide.md#offline-replay).
+
+## Frameworks
+
+| Your stack | First integration | What to verify |
+| --- | --- | --- |
+| PyTorch | [Gate before the optimizer](#pytorch) | Your loop skips the whole update |
+| DDP | [Shared decision](docs/integration-guide.md#distributed-training-ddp-fsdp-nccl) | All ranks enter the same collective and honor its result |
+| Hugging Face Trainer / TRL | [Trainer callback](examples/hf_trainer_wetrain_demo.py) | Start with LR writes disabled. A log callback runs too late to veto the previous step |
+| Lightning / Keras | [Lightning](docs/integration-guide.md#pytorch-lightning) · [Keras](examples/keras_wetrain_demo.py) | Check hook timing and scheduler ownership |
+| JAX / Optax | [JIT example](examples/optax_wetrain_demo.py) | Keep the compiled step in your framework |
+| Custom trainer | [Bridge](docs/integration-guide.md#using-the-bridge-api) | Report metrics and honor stop signals |
+
+Install your framework separately. Optional extras include `wetrain[huggingface]`, `wetrain[lightning]`, `wetrain[keras]` and `wetrain[jax]`. [Check tested configurations and limits](docs/integration-support-matrix.md).
+
+<details>
+<summary>Connect an existing Hugging Face Trainer without LR writes</summary>
+
+For a configured `trainer` with a positive `max_steps`, add this before `trainer.train()`. For epoch-based training use the planned total number of optimizer steps. The bridge can request a stop when its step budget is reached.
+
+```python
+from wetrain import Experiment
+from wetrain.integrations import build_hf_trainer_callback
+
+bridge = Experiment("observe").goal(max_steps=trainer.args.max_steps).bridge()
+callback = build_hf_trainer_callback(bridge, apply_learning_rate=False)
+trainer.add_callback(callback)
+```
+
+</details>
+
+<details>
+<summary>Synchronize the PyTorch gate across workers</summary>
+
+Create the barrier once per rank after process group initialization. In the loop replace the local `gate.evaluate` call, even on healthy ranks.
+
+```python
+from wetrain.governance import DistributedPreCommitBarrier, TorchDistributedBackend
+
+barrier = DistributedPreCommitBarrier(gate, backend=TorchDistributedBackend())
+
+# In the loop, before optimizer.step() on every rank
+decision = barrier.evaluate_synchronized(step=step, local_metrics=metrics)
+```
+
+</details>
+
+## Six CPU demos
+
+Run `python -m wetrain demo NAME` with any demo name below. Use `--clean` to remove the fault or `--json` for raw results. These are controlled simulations. Expand a recording or open its static chart.
+
+[Protect updates](#safety) · [Keep replicas aligned](#distributed) · [Recover](#recovery) · [Adapt LR](#adaptive-lr) · [Review proposals](#agent) · [Replay decisions](#replay)
 
 ### safety
 
-```bash
-python -m pip install wetrain
-python -m wetrain demo safety
-```
+Validation MSE fell from **2.957743** to **0.005607**. Restoring just the weight after the bad step gave **2.812438**.
 
-Skip a bad label at step 8. Synthetic validation MSE falls from **2.957743 to 0.005607**.
+<details>
+<summary>safety · Watch step 8 and inspect AdamW state</summary>
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/safety.mobile.svg">
@@ -43,19 +164,7 @@ Skip a bad label at step 8. Synthetic validation MSE falls from **2.957743 to 0.
   <img src="docs/assets/terminal/safety.gif" alt="python -m wetrain demo safety — Only the pre-update veto keeps the model weight moving toward 2 after the bad label at step 8" width="100%">
 </picture>
 
-Restoring weights alone leaves AdamW’s momentum corrupted. WeTrain blocks the update before either changes.
-
-[Watch GIF](docs/assets/terminal/safety.gif) · [Terminal log](docs/assets/terminal/safety.cast)
-
-<details>
-<summary>safety · static comparison</summary>
-
-![Only the pre-update veto keeps the model weight moving toward 2 after the bad label at step 8](docs/assets/training-safety.svg)
-
-</details>
-
-<details>
-<summary>Inspect optimizer moments, errors and threshold controls</summary>
+[Watch GIF](docs/assets/terminal/safety.gif) · [Terminal log](docs/assets/terminal/safety.cast) · [Static chart](docs/assets/training-safety.svg)
 
 All runs fit `y = 2x` from zero. The gradient norm reaches 101.38 at step 8. Both safeguards use a limit of 6.
 
@@ -78,17 +187,12 @@ The [demo](src/wetrain/cli/safety_demo.py) computes this scalar regression live.
 
 </details>
 
-## Six CPU demos with measured results
-
-[Protect updates](#safety) · [Keep replicas aligned](#distributed) · [Recover](#recovery) · [Adapt LR](#adaptive-lr) · [Review proposals](#agent) · [Replay decisions](#replay)
-
-The demos need no extra packages. From a source checkout, enter `src` to run them without installing. Replace `safety` with a heading below. Try `--clean` for healthy inputs or `--json` for raw results. After installation, use `wetrain demo <name>` anywhere.
-
-These offline simulations use controlled inputs. The GIFs replay local runs at reading speed. On small screens, use **Watch GIF** to open the full recording.
-
 ### distributed
 
 **What if only one worker sees NaN?** Two ranks run in memory. Only R1 reports a fault at step 3. Independent checks let R0 take an extra step, leaving a weight gap of 0.099501. A shared veto keeps the **final gap at zero**. See the [reproduction guide](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/README.md) for real two-process Gloo.
+
+<details>
+<summary>distributed · Watch the run and compare results</summary>
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/distributed.mobile.svg">
@@ -96,12 +200,7 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
   <img src="docs/assets/terminal/distributed.gif" alt="python -m wetrain demo distributed — At step 3 independent ranks disagree, while both shared ranks skip." width="100%">
 </picture>
 
-[Watch GIF](docs/assets/terminal/distributed.gif) · [Terminal log](docs/assets/terminal/distributed.cast)
-
-<details>
-<summary>distributed · static comparison</summary>
-
-![At step 3 independent ranks disagree, while both shared ranks skip.](docs/assets/distributed.svg)
+[Watch GIF](docs/assets/terminal/distributed.gif) · [Terminal log](docs/assets/terminal/distributed.cast) · [Static chart](docs/assets/distributed.svg)
 
 </details>
 
@@ -109,18 +208,16 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
 
 **Can you trust a checkpoint just because it loads?** The step 16 file still parses after its weight is altered. Verification falls back to step 8. A further 16 updates match the full restart’s weight, moments and counter with **8 fewer updates**.
 
+<details>
+<summary>recovery · Watch the run and compare results</summary>
+
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/recovery.mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/recovery.svg">
   <img src="docs/assets/terminal/recovery.gif" alt="python -m wetrain demo recovery — Verified recovery matches the restart weight of 1.981599. Trusting the damaged file gives -4.157878." width="100%">
 </picture>
 
-[Watch GIF](docs/assets/terminal/recovery.gif) · [Terminal log](docs/assets/terminal/recovery.cast)
-
-<details>
-<summary>recovery · static comparison</summary>
-
-![Verified recovery matches the restart weight of 1.981599. Trusting the damaged file gives -4.157878.](docs/assets/recovery.svg)
+[Watch GIF](docs/assets/terminal/recovery.gif) · [Terminal log](docs/assets/terminal/recovery.cast) · [Static chart](docs/assets/recovery.svg)
 
 </details>
 
@@ -128,18 +225,16 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
 
 **Can a run recover from a learning rate that is too high?** On the same quadratic objective, ten SGD steps at 1.1 drive loss to 153.35. Through the bridge, `AdaptiveLRAgent` halves the rate at step 4 and reaches **1.19e-13**. A tuned fixed rate of 0.4 does slightly better.
 
+<details>
+<summary>adaptive-lr · Watch the run and compare results</summary>
+
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/adaptive-lr.mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/adaptive-lr.svg">
   <img src="docs/assets/terminal/adaptive-lr.gif" alt="python -m wetrain demo adaptive-lr — Log loss diverges at 1.1 and converges with both the adaptive rate and a tuned constant." width="100%">
 </picture>
 
-[Watch GIF](docs/assets/terminal/adaptive-lr.gif) · [Terminal log](docs/assets/terminal/adaptive-lr.cast)
-
-<details>
-<summary>adaptive-lr · static comparison</summary>
-
-![Log loss diverges at 1.1 and converges with both the adaptive rate and a tuned constant.](docs/assets/adaptive-lr.svg)
+[Watch GIF](docs/assets/terminal/adaptive-lr.gif) · [Terminal log](docs/assets/terminal/adaptive-lr.cast) · [Static chart](docs/assets/adaptive-lr.svg)
 
 </details>
 
@@ -147,24 +242,25 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
 
 **What rate should the host keep after a rejected proposal?** A script calls the MCP review tool in process. Two of four proposals exceed the allowed range. Keeping the last approved rates of 4e-5 and 2e-5 cuts **out-of-range changes from 2 to 0**. No LLM or live optimizer is involved.
 
+<details>
+<summary>agent · Watch the run and compare results</summary>
+
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/agent.mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/agent.svg">
   <img src="docs/assets/terminal/agent.gif" alt="python -m wetrain demo agent — The shaded band marks the allowed rates. Proposals 2 and 4 are rejected." width="100%">
 </picture>
 
-[Watch GIF](docs/assets/terminal/agent.gif) · [Terminal log](docs/assets/terminal/agent.cast)
-
-<details>
-<summary>agent · static comparison</summary>
-
-![The shaded band marks the allowed rates. Proposals 2 and 4 are rejected.](docs/assets/agent.svg)
+[Watch GIF](docs/assets/terminal/agent.gif) · [Terminal log](docs/assets/terminal/agent.cast) · [Static chart](docs/assets/agent.svg)
 
 </details>
 
 ### replay
 
-**Which step would a stricter KL limit catch first?** On one synthetic six-step log, lowering the limit from 1.0 to 0.1 moves the first veto **from step 5 to step 3**. Add `--max-kl 1` to recover the original decisions. Replay cannot predict retrained accuracy or GPU savings.
+[Compare two KL thresholds](#test-a-policy-on-past-runs) on a six-step log. The first veto moves from step 5 to step 3.
+
+<details>
+<summary>replay · Watch the replay demo</summary>
 
 <picture>
   <source media="(max-width: 740px)" srcset="docs/assets/replay.mobile.svg">
@@ -172,12 +268,7 @@ These offline simulations use controlled inputs. The GIFs replay local runs at r
   <img src="docs/assets/terminal/replay.gif" alt="python -m wetrain demo replay — Replay skips steps 3 through 5. The original policy skips only step 5." width="100%">
 </picture>
 
-[Watch GIF](docs/assets/terminal/replay.gif) · [Terminal log](docs/assets/terminal/replay.cast)
-
-<details>
-<summary>replay · static comparison</summary>
-
-![Replay skips steps 3 through 5. The original policy skips only step 5.](docs/assets/replay.svg)
+[Watch GIF](docs/assets/terminal/replay.gif) · [Terminal log](docs/assets/terminal/replay.cast) · [Static chart](docs/assets/replay.svg)
 
 </details>
 
@@ -199,128 +290,6 @@ Use `--mode render` to render existing recordings only. Pass `--font /path/to/mo
 
 </details>
 
-## Architecture
-
-[![Figure 1. Adapters connect host frameworks to the WeTrain control kernel](docs/assets/architecture.png)](docs/assets/architecture.png)
-
-The report tests 12 of the 19 adapter targets with proxy workloads. A pre-update veto requires a host hook that honors the decision. [Open the original vector figure ↗](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/paper/figures/fig1/1/picture.pdf)
-
-<details>
-<summary>Component overview</summary>
-
-```text
-Experiment / TorchExperiment / GenericTrainingBridge
-    -> Runtime state, graph, memory, checkpoints, artifacts
-        -> AgentOrchestrator
-            -> RuntimeBlackboard + coordination strategy
-                -> MutationHandler / RuntimeMutationProvider
-                    -> backend mutation, governed state transition
-```
-
-Agents never receive the full `Runtime`. They propose decisions from isolated state snapshots and apply changes strictly through the governed `MutationProvider` contract. Core APIs (`Experiment`, `Goal`, `GenericTrainingBridge`) import without PyTorch; torch-backed symbols load lazily on first access.
-
-</details>
-
-## Protect your own training loop
-
-With the [Bridge](docs/integration-guide.md), your framework keeps its training loop, optimizer and checkpoints.
-
-Measure gradient norms on healthy batches before choosing a limit. This single-process PyTorch example assumes one update per batch. The limit of 6 is specific to the demo. Run this after installing WeTrain and PyTorch.
-
-<details>
-<summary>Run the PyTorch example</summary>
-
-```python
-import torch
-from wetrain.governance import PreCommitGate, PreCommitGatePolicy
-
-# Replace this setup with your model, optimizer, loss and batches.
-model = torch.nn.Linear(1, 1, bias=False)
-torch.nn.init.zeros_(model.weight)
-optimizer = torch.optim.AdamW(model.parameters(), lr=0.1)
-loss_fn = torch.nn.MSELoss()
-loader = [
-    (torch.tensor([[1.0]]), torch.tensor([[-50.0 if i == 8 else 2.0]]))
-    for i in range(1, 25)
-]
-
-gate = PreCommitGate(PreCommitGatePolicy(max_grad_norm=6.0))
-for step, (x, y) in enumerate(loader, start=1):
-    optimizer.zero_grad(set_to_none=True)
-    loss = loss_fn(model(x), y)
-    loss.backward()
-    grads = [p.grad for p in model.parameters() if p.grad is not None]
-    norm = torch.nn.utils.get_total_norm(grads)
-    metrics = {"grad_norm": norm.item(), "loss": loss.item()}
-    decision = gate.evaluate(step=step, metrics=metrics)
-    if not decision.commit:
-        print("Skipped", step, decision.triggers)
-        continue
-    optimizer.step()
-print(f"Final weight: {model.weight.item():.4f}")  # 1.9330
-```
-
-Use a PyTorch version with `get_total_norm`. With AMP, unscale gradients before checking. With gradient accumulation, check only at the update boundary. Advance update-based schedulers only on committed steps. A callback that runs after the optimizer cannot veto that update.
-
-</details>
-
-## Where WeTrain helps
-
-- **Workers skip different steps and replicas drift.** Have every rank call `DistributedPreCommitBarrier.evaluate_synchronized` in the same order and honor the shared decision. Disagreements fell from 3/3 to 0/3 injected faults in one two-GPU DDP comparison.
-- **Each framework needs its own monitoring logic.** Expose observations through a [bridge](docs/integration-guide.md) and reuse policies. Enable writes only where the adapter supports them.
-- **An agent can change the learning rate without limits.** Bind the optimizer, set bounds, call limits and cooldowns with `InterventionPolicy`, and review proposals through MCP.
-- **A stricter threshold might reject healthy steps.** Run `wetrain-control replay` on an existing flight log to compare decisions. Replay cannot predict the final quality of a retrained model.
-
-<details>
-<summary>Distributed updates, MCP configuration and offline replay</summary>
-
-```python
-from wetrain.governance import DistributedPreCommitBarrier, TorchDistributedBackend
-
-# After process group initialization, wrap the gate above on every rank.
-barrier = DistributedPreCommitBarrier(gate, backend=TorchDistributedBackend())
-# Inside the loop, replace the local gate.evaluate call with this collective.
-decision = barrier.evaluate_synchronized(
-    step=step, local_metrics={"grad_norm": norm.item(), "loss": loss.item()}
-)
-```
-
-Point your MCP client at a Python environment with WeTrain installed.
-
-```json
-{
-  "mcpServers": {
-    "wetrain": {
-      "command": "python",
-      "args": ["-m", "wetrain.governance.control_cli", "mcp-serve"]
-    }
-  }
-}
-```
-
-```bash
-wetrain-control replay run.wtflight.jsonl --max-kl 0.10 --html-out report.html
-wetrain-control ui --flight-log run.wtflight.jsonl
-wetrain-control doctor --format markdown
-```
-
-</details>
-
-## Current Status
-
-| Item | Status |
-| --- | --- |
-| Version | v0.1.1 |
-| Runtime | Python >= 3.10 |
-| License | MIT |
-| Tests | [Continuous integration](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |
-| Best fit today | Local experiments, PyTorch/MLX runs, RLVR/post-training supervision, foreign-trainer integration |
-| Not production-ready yet | Multi-node NCCL validation, DeepSpeed Stage 2/3 in production |
-
-- Acceptance checklist: [docs/plans/agent-driven-training-acceptance.md](docs/plans/agent-driven-training-acceptance.md) (ZH)
-- CI coverage & boundaries: [docs/integration-support-matrix.md](docs/integration-support-matrix.md)
-- Public API & shim policy: [docs/public-api-surface.md](docs/public-api-surface.md)
-
 ## Paper and experiment data
 
 **[WeTrain: Decoupling an Agent-Native Training Control Plane from Heterogeneous Execution Engines](https://arxiv.org/abs/2612.45090)**
@@ -333,211 +302,39 @@ Use the v0.1.0 snapshot in a separate directory to verify the paper's numbers. T
 
 In a two-GPU fault injection experiment the maximum parameter gap fell from 4.61×10⁻⁵ to zero. In clean FSDP2 runs mean accuracy was 2.60 percentage points lower. Worker agreement and model quality need separate evaluation.
 
-## Install
+## Architecture
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install wetrain
-```
+[![Figure 1. Adapters connect host frameworks to the WeTrain control kernel](docs/assets/architecture.png)](docs/assets/architecture.png)
 
-For development, run `python -m pip install -e .` at the repository root. Without an editable install, pass `PYTHONPATH=src` when running scripts or examples.
+The report tests 12 of the 19 adapter targets with proxy workloads. A pre-update veto requires a host hook that honors the decision. [Open the original vector figure ↗](https://github.com/isLinXu/WeTrain/blob/v0.1.0/arxiv_repro/paper/figures/fig1/1/picture.pdf)
 
-<details>
-<summary>Optional packages and validation</summary>
+Agents propose changes. An explicit `InterventionPolicy` limits writes, and the host applies supported actions. To let an agent adjust the learning rate, bind the optimizer and set bounds, a cooldown and a call budget. [See the Bridge recipe](docs/integration-guide.md#using-the-bridge-api).
 
-```bash
-pip install -e ".[dev]"                  # development & CI tools
-pip install -e ".[huggingface]"          # optional Transformers/Accelerate extra
-pip install -e ".[server]"               # optional REST/WebSocket server (included in .[dev])
-```
+## Project and documentation
 
-Common validation gates:
+| Item | Status |
+| --- | --- |
+| Version | v0.1.2 |
+| Runtime | Python >= 3.10 |
+| License | MIT |
+| Tests | [Continuous integration](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) |
+| Best fit today | Local experiments, PyTorch/MLX runs, RLVR/post-training supervision, foreign-trainer integration |
 
-```bash
-python scripts/validate_dev.py            # fast gate: unit tests + lint + mypy + docs
-python scripts/validate_dev.py --foreign  # include foreign trainer endpoint checks
-python scripts/validate_dev.py --full     # full pytest + foreign checks
-python scripts/sync_docs.py --check       # verify README version, test count, and subset table
-```
+Multi-node NCCL and DeepSpeed ZeRO stages 2/3 still need production validation. Runtime LoRA currently targets `nn.Linear`.
 
-</details>
+[Release notes](RELEASE_NOTES.md)
 
-See [docs/server-deployment.md](docs/server-deployment.md) for REST server authentication (`WETRAIN_API_KEY`) and deployment notes. TRL, LLaMA-Factory, Unsloth, MS-Swift, and other external trainers require their own framework dependencies.
-
-## Integration Modes
-
-### 1. External Framework Bridge (Recommended)
-
-Keep ownership of the training loop in your framework and call `observe_step` each iteration:
-
-<details>
-<summary>Show the Bridge example</summary>
-
-```python
-from wetrain import AdaptiveLRAgent, Experiment, InterventionPolicy
-
-bridge = (
-    Experiment("external-loop")
-    .model("external_model", weight=0.0)
-    .optimizer("sgd", learning_rate=0.08)
-    .goal(primary_metric="loss", direction="min", target=0.01, max_steps=100)
-    .interventions(
-        InterventionPolicy.learning_rate(
-            max_calls=8,
-            cooldown_steps=3,
-            min_lr=1e-5,
-            max_lr=0.2,
-        )
-    )
-    .agent(AdaptiveLRAgent())
-    .bridge()
-)
-
-for step in range(1, bridge.goal.max_steps + 1):
-    lr = bridge.graph.get("optimizer").config["learning_rate"]
-    loss = framework_train_step(learning_rate=lr)
-    result = bridge.observe_step(
-        step=step,
-        metrics={"loss": loss},
-        optimization={"learning_rate": lr},
-    )
-    if result.should_stop:
-        break
-
-final = bridge.finish()
-```
-
-</details>
-
-<details>
-<summary>Managed loops and RL adapters</summary>
-
-### 2. Python-First Runtime
-
-```python
-from wetrain import AdaptiveLRAgent, Experiment
-
-result = (
-    Experiment("linear-regression")
-    .model("linear_model", weight=0.0, bias=0.0)
-    .optimizer("sgd", learning_rate=0.08)
-    .goal(primary_metric="loss", direction="min", target=0.002, max_steps=80)
-    .agent(AdaptiveLRAgent())
-    .runtime(training_step)
-    .run()
-)
-```
-
-### 3. Managed PyTorch
-
-```python
-from wetrain import AdaptiveLRAgent, TorchExperiment
-
-result = (
-    TorchExperiment("torch-run")
-    .torch(model=model, optimizer=optimizer, dataloader=dataloader, loss_fn=loss_fn)
-    .goal(primary_metric="loss", direction="min", target=0.02, max_steps=60)
-    .agent(AdaptiveLRAgent())
-    .run()
-)
-```
-
-### Drop-In RL / Post-Training Adapters
-
-```python
-from wetrain import Experiment, InterventionPolicy, KLDivergenceGuard
-from wetrain.governance import PreCommitGate, PreCommitGatePolicy
-from wetrain.integrations import (
-    build_pytrio_adapter, build_verl_adapter, build_trl_callback,
-)
-
-exp = (
-    Experiment("rl-run")
-    .interventions(InterventionPolicy.learning_rate(min_lr=1e-6, max_lr=2e-4))
-    .agent(KLDivergenceGuard(max_kl=0.10, metric="kl"))
-)
-
-# PyTRIO (remote RL API with PreCommitGate)
-adapter = build_pytrio_adapter(
-    exp.bridge(), learning_rate=5e-5,
-    pre_commit_gate=PreCommitGate(PreCommitGatePolicy(max_kl=0.10)),
-)
-# verl: build_verl_adapter(exp.bridge(), optimizer=actor_optimizer)
-# trl:  callbacks=[build_trl_callback(exp.bridge())]
-```
-
-Full adapter recipes (`pytrio`, `twinkle`, `verl`, `trl`, `openrlhf`, `torchtune`, `megatron`, `torchtitan`, `deepspeed`, `mlx_lm`, `diffusers`, `lerobot`, `areal`, `axolotl`, `accelerate`, `ray_train`, `slime`, `tunix`, `optax`, `keras`, `lightning`, `yolo`, `llamafactory`, `unsloth`, `ms_swift`) live in [docs/integration-guide.md](docs/integration-guide.md).
-
-</details>
-
-## Safety Governance & Readiness
-
-Every built-in training write requires an explicit rule in `InterventionPolicy`; an empty policy authorizes no mutations. Agent-initiated checkpoint restores require `.with_restore_checkpoint(...)`. Automatic rollback defaults to `magnitude_guard_factor=10.0` so post-window blow-ups remain guarded (pass `None` for legacy clear-on-pass or `persist_watch=True` for full-run monitoring).
-
-<details>
-<summary>CI readiness checks</summary>
-
-Sandbox previews (`experiment.run_sandbox(...)`) clone agent, supervisor, graph, and input state without invoking `apply`. For pre-flight and CI checks:
-
-```bash
-wetrain readiness artifact --root artifacts --run generic-bridge-demo --json
-wetrain readiness soak --root artifacts --name wetrain-soak --steps 1000 --json
-wetrain readiness batch --root artifacts --name wetrain-validation --json
-wetrain readiness workload --factory soak_factory.py:build --steps 1000 --json
-```
-
-Readiness exit code `0` means no errors; `2` indicates production-blocking issues.
-
-</details>
-
-## Control-Plane CLI & Common Commands
-
-<details>
-<summary>Show CLI commands</summary>
-
-```bash
-# Control-plane certification, What-If replay, doctor, MCP server, and live UI
-wetrain-control doctor --format markdown
-python -m wetrain.governance.control_cli certify --adapter all
-python -m wetrain.governance.control_cli replay run.wtflight.jsonl \
-    --max-kl 0.10 --html-out report.html
-python -m wetrain.governance.control_cli mcp-serve
-python -m wetrain.governance.control_cli ui --flight-log run.wtflight.jsonl
-
-# Core CLI (artifacts, dashboard, memory, spec, research)
-wetrain artifacts list --root artifacts
-wetrain dashboard compare --root artifacts --json
-wetrain memory search loss \
-    --store artifacts/linear-regression-mvp/memory-store.sqlite --json
-wetrain research run --factory examples/auto_research_demo.py:build \
-    --root artifacts --name auto-research-demo --json
-wetrain spec run artifacts/some-experiment/execution_spec.json --json
-```
-
-For `LLMAdvisorAgent` (Ollama native `/api/chat` and OpenAI-compatible endpoints), `AutoResearchLoop`, `confirm_candidate`, `FrozenLRAgent`, `StageMachineAgent`, `SharedAgentBus`, lifecycle callbacks, and `TorchAutoTrainConfig`, see [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and [docs/TUTORIAL.md](docs/TUTORIAL.md).
-
-</details>
-
-## Quick Demos
-
-<details>
-<summary>More examples by framework</summary>
-
-```bash
-PYTHONPATH=src python3 examples/linear_regression_mvp.py
-PYTHONPATH=src python3 examples/torch_linear_regression.py
-PYTHONPATH=src python3 examples/generic_bridge_demo.py
-PYTHONPATH=src python3 examples/foreign_adapter_demo.py
-PYTHONPATH=src python3 examples/rl_control_plane_frameworks_demo.py
-PYTHONPATH=src python3 examples/mlx_lm_wetrain_demo.py
-```
-
-See `examples/` (including `pytrio_grpo/`, `pytrio_dpo/`, `pytrio_retool/`, `pytrio_rl_advanced/`, `optax_wetrain_demo.py`, `keras_wetrain_demo.py`, `hf_trainer_wetrain_demo.py`, `yolo_wetrain_demo.py`) and `scripts/verify_rl_and_distributed_adapters.py` for the full runnable catalog.
-
-</details>
-
-## Supported PyTorch Subset
+| Resource | Purpose |
+| --- | --- |
+| [API](docs/API_REFERENCE.md) | Complete API reference & contracts |
+| [Integration](docs/integration-guide.md) | External framework integration guide |
+| [Support](docs/integration-support-matrix.md) | CI coverage, conditional checks, and boundaries |
+| [API tiers](docs/public-api-surface.md) | Stable API tiers and flat-shim convergence policy |
+| [Tutorial](docs/TUTORIAL.md) | Step-by-step tutorial |
+| [Server](docs/server-deployment.md) | REST/WebSocket server deployment |
+| [RLVR](docs/experiments/WeTrain_Control_Plane_Benchmark_Report.md) | Live RLVR benchmark report & SwanLab links |
+| [TRL / MCP](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md) | 2×A800 TRL NCCL, barrier scaling & 72-run LLM outer-loop MCP study |
+| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) / [Skill](.cursor/skills/wetrain/SKILL.md) | Repository conventions for coding agents |
 
 <details>
 <summary>List supported operations</summary>
@@ -555,52 +352,14 @@ Built-in execution-spec export/rebuild covers the narrow subset below; custom mo
 
 </details>
 
-## Current Limitations
-
-- **Distributed**: CPU/Gloo multi-process DDP (`run_distributed` / `env://`) is covered; multi-GPU NCCL smoke runs automatically when >= 2 GPUs are available. Multi-node NCCL and DeepSpeed Stage 2/3 are not yet production-validated.
-- **Checkpointing & ZeRO**: FSDP / DeepSpeed ZeRO wrapping and full `state_dict` gather for weight sidecars are wired; ZeRO stage >= 2 optimizer state is intentionally omitted from sidecars.
-- **LoRA**: Runtime LoRA currently targets `nn.Linear` modules.
-- **Agents & Critics**: Many built-in agents are simple threshold or plateau policies (use `StageMachineAgent` for multi-phase LR). Online RLVR critic gating defaults to safe clamp (`alpha=0`) until calibrated value separation is verified.
-- **LLM Advisors**: Local advisors can add step latency; prefer compact JSON, small token budgets, or asynchronous/infrequent calls.
-- **Readiness**: Readiness checks are operational guardrails, not a formal safety proof.
-
-## Documentation & Agent Entrypoints
-
-[Release notes](RELEASE_NOTES.md)
-
-| Resource | Purpose |
-| --- | --- |
-| [API](docs/API_REFERENCE.md) | Complete API reference & contracts |
-| [Integration](docs/integration-guide.md) | External framework integration guide |
-| [Support](docs/integration-support-matrix.md) | CI coverage, conditional checks, and boundaries |
-| [API tiers](docs/public-api-surface.md) | Stable API tiers and flat-shim convergence policy |
-| [Tutorial](docs/TUTORIAL.md) | Step-by-step tutorial |
-| [Server](docs/server-deployment.md) | REST/WebSocket server deployment |
-| [RLVR](docs/experiments/WeTrain_Control_Plane_Benchmark_Report.md) | Live RLVR benchmark report & SwanLab links |
-| [TRL / MCP](docs/experiments/WeTrain_TRL_NCCL_AND_AGENT_OUTER_LOOP_2026-12-26.md) | 2×A800 TRL NCCL, barrier scaling & 72-run LLM outer-loop MCP study |
-| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) / [Skill](.cursor/skills/wetrain/SKILL.md) | Repository conventions for coding agents |
-
-## Project Layout
-
 <details>
-<summary>Browse directories</summary>
+<summary>Development and validation</summary>
 
-```text
-src/wetrain/          Core library (domain packages + frozen compatibility shims)
-examples/             Runnable demos (managed, bridge, RLVR, foreign frameworks)
-tests/                Unit, property, and integration tests
-docs/                 Guides, API reference, experiment reports
-scripts/              Dev gates, doc sync, and verification scripts
-artifacts/            Local run outputs (gitignored)
+```bash
+python -m pip install -e ".[dev]"
+python scripts/validate_dev.py
+python scripts/verify_foreign_trainers.py
+python scripts/sync_docs.py --check
 ```
 
 </details>
-
-## Roadmap
-
-1. Multi-node NCCL and production DeepSpeed Stage 2/3 validation.
-2. ~~Stateful multi-stage agents~~ (`StageMachineAgent` / `PolicyPhase`).
-3. ~~Inter-agent read-only sharing~~ (`SharedAgentBus` / `AgentSnapshot`).
-4. ~~Storage backends (`S3`/`GCS` via `wetrain[storage]`)~~.
-5. Pluggable per-sample loss strategies and calibrated critic value heads.
-6. Enhanced live HTTP/SSE control-plane dashboard.

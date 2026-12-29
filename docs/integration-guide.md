@@ -6,6 +6,8 @@ This guide explains how to integrate WeTrain with external training frameworks (
 
 ## Table of Contents
 
+- [Replay a training log before connecting a trainer](#offline-replay)
+
 1. [Integration Overview](#integration-overview)
 2. [Using the Bridge API](#using-the-bridge-api)
 3. [ArchitectureResolver: Extending Model/Loss Types](#architectureresolver-extending-modelloss-types)
@@ -15,6 +17,45 @@ This guide explains how to integrate WeTrain with external training frameworks (
 7. [Framework-Specific Recipes](#framework-specific-recipes)
 
 ---
+
+## Offline replay
+
+Compare policies without modifying a trainer. CSV replay requires WeTrain
+0.1.2 or later. In a fresh directory, install the package, fetch the
+[six-step example](https://islinxu.github.io/WeTrain/replay_updates.csv)
+and compare two gradient limits.
+
+```bash
+python -m pip install --upgrade wetrain
+python -c "from urllib.request import urlretrieve; urlretrieve('https://islinxu.github.io/WeTrain/replay_updates.csv', 'replay_updates.csv')"
+wetrain-control replay replay_updates.csv --max-grad-norm 6 --html-out report.html
+wetrain-control replay replay_updates.csv --max-grad-norm 10 --format json
+```
+
+At 6 the candidate rejects steps 3 and 5. At 10 it matches the original decision
+at every step. The HTML report lists each reason. A rollback request in a replay
+is hypothetical. No training jobs are launched or checkpoints restored.
+
+- Use a UTF-8 CSV with a header and one row per observation. The `step` column
+  must contain strictly increasing nonnegative integers. Gaps are allowed.
+- The optional `committed` column records whether the original loop applied
+  the update (`true`/`false` or `1`/`0`). Without it the baseline assumes
+  every recorded update ran.
+- Only selected metric columns are read. Use `--max-grad-norm 6` for
+  `grad_norm`, `--max-kl 0.1` for `kl`, or both. To map other column names,
+  pass `--grad-norm-metric train/grad_norm` or `--kl-metric objective/kl`.
+  Missing or empty values are errors. NaN and infinity trigger a veto.
+- Without explicit limits the CLI checks KL at 0.10. Native
+  `.wtflight.jsonl` logs retain their default KL key `dpo/kl_penalty`.
+  Run `wetrain-control replay run.wtflight.jsonl --max-kl 0.1` to replay
+  a native log. To capture one, call
+  `recorder.record(step=step, learning_rate=lr, metrics=metrics, decision=decision)`
+  on a `FlightRecorder("run.wtflight.jsonl")` instance, using a new file for each run. Record the decision
+  that the trainer actually honored.
+- The first-rejection lead uses step IDs, or the last observed step if the
+  original never rejected. The legacy `estimated_saved_steps` field counts
+  **logged rows** in that interval. Replay cannot infer GPU time saved or the
+  model trajectory after a changed decision.
 
 ## Integration Overview
 
