@@ -1,6 +1,6 @@
 # WeTrain
 
-[![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) [![PyPI 发布](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml/badge.svg?event=workflow_dispatch)](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
 [English](README.md) · [中文](README.zh-CN.md) · [报告](arxiv_repro/paper/main.pdf) · [接入](docs/integration-guide.md)
 
@@ -10,12 +10,12 @@
 
 Python 3.10+ · CPU · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
 
-从 GitHub Release 安装，pip 会自动核对 SHA-256。
+从 [PyPI](https://pypi.org/project/wetrain/) 安装即可运行六个离线演示，无需 GPU 或下载模型。
 
 ### safety
 
 ```bash
-python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
+python -m pip install wetrain
 python -m wetrain demo safety
 ```
 
@@ -348,7 +348,7 @@ Agent 不会拿到完整 `Runtime`。决策阶段读取隔离状态快照，执�
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
+python -m pip install wetrain
 ```
 
 开发时可在仓库根目录执行 `python -m pip install -e .`。若未以 editable 模式安装，运行测试或示例时需设置 `PYTHONPATH=src`。

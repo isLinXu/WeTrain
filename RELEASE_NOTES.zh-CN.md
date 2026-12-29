@@ -7,7 +7,7 @@ WeTrain 为训练 Agent 提供提出、审核和记录干预的接口。通过 B
 安装并运行首个 CPU 演示。其余演示可通过 `wetrain demo --help` 查看。
 
 ```bash
-python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
+python -m pip install wetrain==0.1.0
 python -m wetrain demo safety
 ```
 

@@ -1,6 +1,6 @@
 # WeTrain
 
-[![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml) [![Publish to PyPI](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml/badge.svg?event=workflow_dispatch)](https://github.com/isLinXu/WeTrain/actions/workflows/publish.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 
 [English](README.md) · [中文](README.zh-CN.md) · [Report](arxiv_repro/paper/main.pdf) · [Integrate](docs/integration-guide.md)
 
@@ -10,12 +10,12 @@
 
 Python 3.10+ · CPU · [v0.1.0](https://github.com/isLinXu/WeTrain/releases/tag/v0.1.0)
 
-Install from GitHub Releases. pip verifies the SHA-256 digest.
+Install from [PyPI](https://pypi.org/project/wetrain/). The six offline demos run without a GPU or model downloads.
 
 ### safety
 
 ```bash
-python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
+python -m pip install wetrain
 python -m wetrain demo safety
 ```
 
@@ -348,7 +348,7 @@ Agents never receive the full `Runtime`. They propose decisions from isolated st
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "https://github.com/isLinXu/WeTrain/releases/download/v0.1.0/wetrain-0.1.0-py3-none-any.whl#sha256=2d63fcf70cd293208a29cd49e08d179adfe5bb5b5d70eaed47f288229b94414e"
+python -m pip install wetrain
 ```
 
 For development, run `python -m pip install -e .` at the repository root. Without an editable install, pass `PYTHONPATH=src` when running scripts or examples.
