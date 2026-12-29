@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'examples/replay_updates.csv'
       - 'docs/assets/**'
       - 'scripts/build_pages.sh'
       - '.github/workflows/pages.yml'

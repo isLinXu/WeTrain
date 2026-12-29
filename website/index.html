@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A training harness and runtime for testing rules, coordinating updates and replaying decisions. Explore six offline Python demos.">
+<meta name="description" content="A training harness and runtime for testing rules, coordinating updates and replaying decisions. Compare policies on your own CSV or explore six offline Python demos.">
 <title>WeTrain · Training Harness &amp; Runtime</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
@@ -14,6 +14,7 @@
 <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">WeTrain</a>
 <a href="#demos" data-cn="演示">Demos</a>
 <a href="#architecture" data-cn="架构">Architecture</a>
+<a class="wide" href="#csv" data-cn="CSV 回放">CSV replay</a>
 <a class="wide" href="https://arxiv.org/abs/2612.45090" data-cn="论文 ↗">Paper ↗</a>
 <a class="wide" href="https://github.com/isLinXu/WeTrain" >GitHub ↗</a>
 <a id="language" href="?lang=zh" lang="zh-CN">中文</a>
@@ -22,15 +23,15 @@
 <section class="hero">
 <div class="intro">
 <div class="paper-links">
-<a class="release" href="https://pypi.org/project/wetrain/0.1.1/"><span></span> wetrain 0.1.1 · PyPI ↗</a>
+<a class="release" href="https://pypi.org/project/wetrain/0.1.2/"><span></span> wetrain 0.1.2 · PyPI ↗</a>
 <a href="https://arxiv.org/abs/2612.45090">arXiv:2612.45090 ↗</a>
 <a href="https://huggingface.co/papers/2612.45090">Hugging Face Papers ↗</a>
 </div>
 <h1>Training Harness</h1>
 <strong class="accent">&amp; Runtime</strong>
-<p data-cn="在同一段训练记录上试两套规则，看看哪一套更早发现异常。接入现有训练循环后，让各进程共同跳过坏更新，并记录每次决策。">Test two rules on the same training history. See which catches a fault first. Then use your existing trainer to skip bad updates across workers and record each decision.</p>
-<div class="command"><code>pip install wetrain</code><button data-cn="复制">Copy</button></div>
-<div class="links"><a class="primary" href="#demos" data-cn="体验六个演示 ↓">Explore six demos ↓</a><a href="https://github.com/isLinXu/WeTrain" data-cn="查看源码 ↗">View on GitHub ↗</a></div>
+<p data-cn="梯度突然飙升，这一步该不该跳过？先用训练日志里的数据回放规则，再接入现有训练循环，让各进程在更新前做出一致的决定。">A gradient spikes. Should you skip the update? Test a rule on a past run, then use it in your training loop to keep workers in sync.</p>
+<div class="command"><code>pip install -U wetrain</code><button data-cn="复制">Copy</button></div>
+<div class="links"><a class="primary" href="#demos" data-cn="体验六个演示 ↓">Explore six demos ↓</a><a href="#csv" data-cn="回放 CSV 日志 ↓">Replay a CSV ↓</a><a href="https://github.com/isLinXu/WeTrain" data-cn="查看源码 ↗">View on GitHub ↗</a></div>
 </div>
 <figure>
 <picture><source id="mobile" media="(max-width: 600px)" srcset="assets/impact.mobile.svg"><img id="impact" src="assets/impact.svg" alt="After step 8 the guarded weight approaches 2. Validation MSE falls from 2.957743 to 0.005607." width="1060" height="448"></picture>
@@ -65,8 +66,27 @@
 </article>
 </div>
 </section>
+<section id="csv">
+<small>02 / <span data-cn="CSV 策略回放">CSV replay</span></small>
+<h2 data-cn="换个阈值，哪些更新会改变？">Which updates would change?</h2>
+<p data-cn="下载这份六步训练日志，在文件所在目录运行以下命令，打开生成的 report.html 查看逐步对比。使用 WeTrain 0.1.2 即可在本地完成，无需 GPU。">Download the six-step sample and run this command in the same folder. Open report.html to compare decisions step by step. All you need is WeTrain 0.1.2 on CPU.</p>
+<div class="links"><a class="primary" href="replay_updates.csv" download data-cn="下载 CSV 样例 ↓">Download sample CSV ↓</a><a href="https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md#offline-replay" data-cn="使用自己的日志 ↗">Use your own log ↗</a></div>
+<div class="command"><code>wetrain-control replay replay_updates.csv --max-grad-norm 6 --html-out report.html</code><button data-cn="复制">Copy</button></div>
+<div class="trace">
+<table>
+<thead><tr><th scope="col" data-cn="步数">Step</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-cn="梯度范数">Grad norm</th><td>1.2</td><td>1.1</td><td>8.3</td><td>2.0</td><td>12.4</td><td>1.6</td></tr>
+<tr><th scope="row" data-cn="原决策">Original</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>×</td><td>✓</td></tr>
+<tr><th scope="row" data-cn="阈值 6">Limit 6</th><td>✓</td><td>✓</td><td>×</td><td>✓</td><td>×</td><td>✓</td></tr>
+</tbody>
+</table>
+</div>
+<p class="key" data-cn="✓ 执行更新　× 跳过更新">✓ Apply update　× Skip update</p>
+<p data-cn="原策略跳过第 5 步。把梯度范数上限设为 6，第 3 步也会被跳过。改为 10，六步判断都与原策略一致。回放只比较历史决策，精度变化仍需重训验证。">The original run skipped step 5. A limit of 6 also skips step 3. Try 10 to match all six original decisions. Replay compares decisions on a fixed log. Retrain to measure the effect on accuracy.</p>
+</section>
 <section id="architecture">
-<small>02 / <span data-cn="控制平面">Control plane</span></small>
+<small>03 / <span data-cn="控制平面">Control plane</span></small>
 <h2 data-cn="框架执行训练，WeTrain 管理干预">Your trainer owns the loop.</h2>
 <p data-cn="适配器向控制平面提供可观测状态。Agent 提出动作，策略检查权限，宿主执行获准的操作。更新前否决需要宿主提供相应钩子并遵守决策。">Adapters expose host state. Agents propose actions, policies check permissions, and the host executes approved changes. A veto requires a pre-update hook and a host that honors the decision.</p>
 <a href="assets/architecture.png"><img id="architecture-image" loading="lazy" src="assets/architecture.png" alt="Figure 1. Host engines, bridge, universal control kernel and optional RLVR plugins."></a>
@@ -74,5 +94,5 @@
 <div class="links"><a class="primary" href="https://arxiv.org/pdf/2612.45090" data-cn="论文 PDF ↗">Paper PDF ↗</a><a href="https://arxiv.org/abs/2612.45090">arXiv ↗</a><a href="https://huggingface.co/papers/2612.45090">Hugging Face Papers ↗</a><a href="https://github.com/isLinXu/WeTrain/blob/main/docs/integration-guide.md" data-cn="接入指南 ↗">Integration guide ↗</a></div>
 </section>
 </main>
-<footer><b>WeTrain</b><a href="https://github.com/isLinXu/WeTrain/blob/main/LICENSE">MIT</a><a href="https://pypi.org/project/wetrain/">PyPI</a><a href="https://github.com/isLinXu/WeTrain/releases/tag/v0.1.1" data-cn="发布说明">Release notes</a></footer>
+<footer><b>WeTrain</b><a href="https://github.com/isLinXu/WeTrain/blob/main/LICENSE">MIT</a><a href="https://pypi.org/project/wetrain/">PyPI</a><a href="https://github.com/isLinXu/WeTrain/releases/tag/v0.1.2" data-cn="发布说明">Release notes</a></footer>
 </body></html>

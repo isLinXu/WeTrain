@@ -53,3 +53,14 @@ footer{padding:16px 0}
 .audiences div{border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,36px);background:var(--card);display:flex;flex-direction:column}
 .audiences h2{font-size:clamp(26px,3vw,34px)}
 .audiences a{margin-top:auto;color:var(--teal)}
+
+#csv .command{flex-wrap:wrap}
+#csv .command code{min-width:0}
+.trace{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.trace table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+.trace :is(th,td){padding:12px 4px}
+.trace th:first-child{text-align:left;padding-left:18px}
+.trace tbody tr{border-top:1px solid var(--line)}
+.trace :is(th,td):nth-child(4){background:var(--tint);color:var(--teal);font-weight:700}
+#csv .key{margin:8px 0;font-size:14px}
+@media(max-width:600px){.trace table{font-size:13px}.trace :is(th,td){padding:8px 2px}.trace th:first-child{padding-left:7px}}
