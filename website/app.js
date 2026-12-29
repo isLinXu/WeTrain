@@ -35,31 +35,99 @@ const examples = {
   lightning: local('Lightning accumulates gradients over two batches per update. Six batches produce three updates.',
                    'Lightning 每两个批次累积一次梯度更新，6 个批次对应 3 次更新。'),
 };
+const protectTips = {
+  pytorch: local('After creating the optimizer, add this before the first step.',
+                 '创建优化器后，在第一次更新前加入下面两行。'),
+  hf: local('Add this to your Hugging Face Trainer before trainer.train().',
+            '创建 Hugging Face Trainer 后，在 trainer.train() 前接入。'),
+  trl: local('Add this to your TRL SFTTrainer before trainer.train().',
+             '创建 TRL SFTTrainer 后，在 trainer.train() 前接入。'),
+  lightning: local('Add this to your Lightning Trainer before trainer.fit().',
+                   '创建 Lightning Trainer 后，在 trainer.fit() 前接入。'),
+};
 const choices = byId('frameworks');
+const modes = byId('modes');
+const params = new URLSearchParams(location.search);
+let protect = params.get('mode') !== 'attach';
+let framework = [...choices.children].find(b => b.dataset.framework === params.get('framework')) || choices.firstElementChild;
 choices.setAttribute('aria-label', local('Training framework', '训练框架'));
-function selectFramework(button) {
-  const name = button.dataset.framework;
-  const target = name === 'pytorch' ? 'optimizer' : 'trainer';
-  for (const option of choices.children) option.setAttribute('aria-pressed', option === button);
-  byId('attach-tip').textContent = frameworks[name];
-  byId('attach-code').textContent = `import wetrain
-monitor = wetrain.attach(${target})`;
-  byId('attach-code').nextElementSibling.textContent = local('Copy', '复制');
-  byId('example-tip').textContent = examples[name];
-  byId('example-install').textContent = `python -m pip install "wetrain[${button.dataset.extra || name}]==0.1.3"`;
-  byId('example-install').nextElementSibling.textContent = local('Copy', '复制');
-  byId('example-run').textContent = `python quickstart_${name}.py`;
-  const example = byId('attach-example');
-  example.href = 'https://github.com/isLinXu/WeTrain/blob/v0.1.3/examples/quickstart_' + name + '.py';
-  example.textContent = button.textContent + local(' CPU example ↗', ' CPU 训练示例 ↗');
+modes.setAttribute('aria-label', local('Training mode', '训练模式'));
+document.querySelector('.recovery').setAttribute('aria-label', local('Learning rate relative to the trainer schedule', '相对每步原定学习率的比例'));
+
+function updateCommand(id, text) {
+  const code = byId(id);
+  code.textContent = text;
+  code.nextElementSibling.textContent = local('Copy', '复制');
 }
-for (const button of choices.children) button.onclick = () => selectFramework(button);
-const selected = new URLSearchParams(location.search).get('framework');
-selectFramework([...choices.children].find(b => b.dataset.framework === selected) || choices.firstElementChild);
+
+const wideLayout = matchMedia('(min-width: 1001px)');
+function placeTimeline() {
+  const timeline = byId('guard-timeline');
+  if (wideLayout.matches) {
+    document.querySelector('.pitch .links').before(timeline);
+  } else {
+    byId('guard-info').prepend(timeline);
+  }
+}
+wideLayout.addEventListener('change', placeTimeline);
+placeTimeline();
+
+function renderConnection() {
+  const name = framework.dataset.framework;
+  const extra = framework.dataset.extra || name;
+  const target = name === 'pytorch' ? 'optimizer' : 'trainer';
+  const mode = protect ? 'protect' : 'attach';
+  for (const button of modes.children) button.setAttribute('aria-pressed', button.dataset.mode === mode);
+  for (const button of choices.children) button.setAttribute('aria-pressed', button === framework);
+  byId('monitor-info').hidden = protect;
+  byId('guard-info').hidden = !protect;
+  byId('guard-timeline').hidden = !protect;
+  byId('attach-tip').textContent = (protect ? protectTips : frameworks)[name];
+  if (protect) {
+    updateCommand('attach-code', `import wetrain
+guard = wetrain.protect(${target}, max_grad_norm=10.0, lr_factor=0.5)`);
+  } else {
+    updateCommand('attach-code', `import wetrain
+monitor = wetrain.attach(${target})`);
+  }
+  const entry = `examples/${protect ? 'protect' : 'quickstart'}_${name}.py`;
+  byId('example-trl').hidden = name !== 'trl';
+  byId('example-tip').textContent = protect
+    ? local('At step 2, compare skipping a NaN gradient with rolling back a corrupted AdamW moment in a separate run. Both protected runs retain 4 of 5 updates.',
+            '在第 2 步分别注入两种故障。梯度出现 NaN 时跳步，更新后动量出现 Inf 时回滚。两次实验中，保护组都保留了 5 次尝试中的 4 次有效更新。')
+    : examples[name];
+  updateCommand('example-install', `python -m pip install "wetrain[${extra}]==0.1.4"`);
+  updateCommand('example-run', `python ${entry}`);
+  const example = byId('attach-example');
+  example.href = 'https://github.com/isLinXu/WeTrain/blob/v0.1.4/' + entry;
+  example.textContent = framework.textContent + local(' example source ↗', ' 示例源码 ↗');
+  const url = new URL(byId('language').href);
+  url.searchParams.set('mode', mode);
+  url.searchParams.set('framework', name);
+  byId('language').href = url;
+}
+
+function selectConnection() {
+  renderConnection();
+  if (location.protocol === 'file:') return;
+  const url = new URL(location.href);
+  url.searchParams.set('mode', protect ? 'protect' : 'attach');
+  url.searchParams.set('framework', framework.dataset.framework);
+  history.replaceState(history.state, '', url);
+}
+
+for (const button of choices.children) button.onclick = () => {
+  framework = button;
+  selectConnection();
+};
+for (const button of modes.children) button.onclick = () => {
+  protect = button.dataset.mode === 'protect';
+  selectConnection();
+};
+renderConnection();
 byId('language').onclick = function () {
   const url = new URL(this.href);
   url.hash = location.hash;
-  url.searchParams.set('framework', choices.querySelector('[aria-pressed=true]').dataset.framework);
   this.href = url;
 };
 
