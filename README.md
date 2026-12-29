@@ -1,6 +1,6 @@
 # WeTrain · Training Harness & Runtime
 
-[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?label=PyPI&cacheSeconds=300)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/wetrain.svg?label=PyPI&color=0073b7)](https://pypi.org/project/wetrain/) [![Python](https://img.shields.io/pypi/pyversions/wetrain.svg)](https://pypi.org/project/wetrain/) [![CI](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/isLinXu/WeTrain/actions/workflows/ci.yml)
 [![arXiv 2612.45090](https://img.shields.io/badge/arXiv-2612.45090-B31B1B.svg)](https://arxiv.org/abs/2612.45090) [![Hugging Face Papers](https://img.shields.io/badge/Hugging%20Face-Papers-FFD21E.svg)](https://huggingface.co/papers/2612.45090)
 
 [中文](README.zh-CN.md) · [Interactive demos](https://islinxu.github.io/WeTrain/#demos) · [PyTorch](#pytorch) · [Replay](#test-a-policy-on-past-runs) · [Frameworks](#frameworks) · [Six demos](#six-cpu-demos) · [Paper](#paper-and-experiment-data)
