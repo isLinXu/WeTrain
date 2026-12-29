@@ -1,3 +1,5 @@
 # Keep the runnable CPU examples with the source distribution.
 include examples/quickstart_*.py
+include examples/protect_*.py
+include examples/_protect_trainer.py
 include examples/replay_updates.csv
