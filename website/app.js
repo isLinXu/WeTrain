@@ -15,7 +15,53 @@ if (zh) {
   byId('architecture-image').alt = '图 1 展示宿主框架、适配器、控制内核和可选 RLVR 插件。';
   document.querySelector('.brand').href = '?lang=zh';
 }
-byId('language').onclick = function () { this.hash = location.hash; };
+const frameworks = {
+  pytorch: local('Attach to the optimizer before training to track updates and gradient norms.',
+                 '创建优化器后、训练开始前接入，跟踪更新次数和梯度范数。'),
+  hf: local('Add this before trainer.train() to see the latest logged loss from Hugging Face Trainer.',
+            '在 trainer.train() 前接入，查看 Hugging Face Trainer 最近一次记录的损失。'),
+  trl: local('Attach before trainer.train() to inspect metrics logged by TRL’s SFTTrainer.',
+             '在 trainer.train() 前接入，查看 TRL 的 SFTTrainer 记录的指标。'),
+  lightning: local('Attach before trainer.fit() to track optimizer steps across accumulated batches.',
+                   '在 trainer.fit() 前接入。梯度累积时，用 Lightning 的全局步数跟踪实际更新。'),
+};
+const examples = {
+  pytorch: local('AdamW runs 24 steps. Replay flags step 8 for a gradient norm limit of 6.',
+                 'AdamW 执行 24 步，回放时梯度范数上限为 6 的规则会标出第 8 步。'),
+  hf: local('A tiny BERT classifier runs three updates and reports the last logged loss.',
+            '小型 BERT 分类器完成 3 次更新，输出最近一次记录的损失。'),
+  trl: local('Use Python 3.11+ for two SFTTrainer updates with a tiny GPT-2 and a local tokenizer.',
+             '使用 Python 3.11+，SFTTrainer 用本地分词器和小型 GPT-2 完成 2 次更新。'),
+  lightning: local('Lightning accumulates gradients over two batches per update. Six batches produce three updates.',
+                   'Lightning 每两个批次累积一次梯度更新，6 个批次对应 3 次更新。'),
+};
+const choices = byId('frameworks');
+choices.setAttribute('aria-label', local('Training framework', '训练框架'));
+function selectFramework(button) {
+  const name = button.dataset.framework;
+  const target = name === 'pytorch' ? 'optimizer' : 'trainer';
+  for (const option of choices.children) option.setAttribute('aria-pressed', option === button);
+  byId('attach-tip').textContent = frameworks[name];
+  byId('attach-code').textContent = `import wetrain
+monitor = wetrain.attach(${target})`;
+  byId('attach-code').nextElementSibling.textContent = local('Copy', '复制');
+  byId('example-tip').textContent = examples[name];
+  byId('example-install').textContent = `python -m pip install "wetrain[${button.dataset.extra || name}]==0.1.3"`;
+  byId('example-install').nextElementSibling.textContent = local('Copy', '复制');
+  byId('example-run').textContent = `python quickstart_${name}.py`;
+  const example = byId('attach-example');
+  example.href = 'https://github.com/isLinXu/WeTrain/blob/v0.1.3/examples/quickstart_' + name + '.py';
+  example.textContent = button.textContent + local(' CPU example ↗', ' CPU 训练示例 ↗');
+}
+for (const button of choices.children) button.onclick = () => selectFramework(button);
+const selected = new URLSearchParams(location.search).get('framework');
+selectFramework([...choices.children].find(b => b.dataset.framework === selected) || choices.firstElementChild);
+byId('language').onclick = function () {
+  const url = new URL(this.href);
+  url.hash = location.hash;
+  url.searchParams.set('framework', choices.querySelector('[aria-pressed=true]').dataset.framework);
+  this.href = url;
+};
 
 document.querySelectorAll('.command button').forEach(button => {
   button.onclick = async () => {
